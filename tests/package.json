@@ -1,0 +1,8 @@
+{
+  "name": "corp-browser-tests",
+  "private": true,
+  "packageManager": "pnpm@12.24.0",
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
