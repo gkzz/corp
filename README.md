@@ -140,16 +140,20 @@ Both tasks check the active pnpm version before installing dependencies.
 
 ### Demo publishing action
 
-No workflow currently calls the [action](.github/actions/publish-worker/action.yml).
+This repository maintains the [action](.github/actions/publish-worker/action.yml)
+and checks Wrangler without credentials. A separate private repository owns
+the calling workflows, staging and production configuration, and secrets.
 It expects a numeric `artifact-id` from the same workflow run, plus the
 Cloudflare `account-id` and `api-token` for the target environment. The
 `url` output is set only for a pull request preview.
 
-1. Build and check the revision identified by `GITHUB_SHA`. For a push to
+1. Build and check the demo at the theme revision pinned by the private
+   caller. Record that pin alongside the build so it can be verified.
+   The marker below identifies the **caller's** `GITHUB_SHA`. For a push to
    `main`, this is the pushed commit. For a `pull_request` check, it is
    the test merge commit, which can differ from the PR head.
 2. After `mise run check`, the calling workflow must write that full SHA
-   as the only line of `exampleSite/public/version.txt`. The check rebuilds
+   followed by a single LF in `exampleSite/public/version.txt`. The check rebuilds
    the directory and does not create this file.
 3. Upload the contents of `exampleSite/public/` so the static files and
    revision marker sit at the artifact root. The action downloads them
@@ -166,12 +170,14 @@ Cloudflare `account-id` and `api-token` for the target environment. The
    artifact ID came from the expected repository, workflow run, successful
    build job and revision. A matching `version.txt` alone cannot prove
    provenance because the artifact producer controls its contents.
-5. Use a trusted checkout for the entire `.github/actions/publish-worker/`
-   directory (action, manifest and lockfile) and, for production, the
-   `wrangler.jsonc` at the repository root. This repository does not yet
-   contain that production config. A later deployment PR must add it and
-   check it out from a trusted revision. Keep it out of the artifact.
-   Never expose deployment credentials to code from a pull request.
+5. In a clean publishing job, check out the reviewed Corp commit by full
+   SHA and place the entire action directory at `.github/actions/publish-worker/`
+   in the workspace. Invoke it with `uses: ./.github/actions/publish-worker`.
+   Supply `wrangler.staging.jsonc` for PR previews or `wrangler.jsonc` for
+   pushes to main at the workspace root from a trusted private revision.
+   Both configs must point to `./exampleSite/public`. Keep the action and
+   config out of the artifact. Never load executable code or configuration
+   from a PR in the job that receives credentials.
 
 The action does not support `workflow_run`. It downloads from the current
 run and compares the marker with the current event's `GITHUB_SHA`.
