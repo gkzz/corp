@@ -2,30 +2,67 @@ import { realpathSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 
-export const demo = {
-  base: 'http://localhost:1313/corp/',
-  root: 'exampleSite/public',
-  paths: ['', 'about/', 'services/', 'news/', 'news/preview/', 'contact/', 'privacy/'],
-  skip: '本文へ',
-  navigation: 'メイン',
-}
+type Site = {
+  id: string
+  baseURL: string
+  root: string
+  locale: string
+  requiredPages: string[]
+  skip: string
+  navigation: string
+  cta: string[]
+  noindex: boolean
+  visual: Record<string, number[]>
+} & ({ role: 'demo' } | { role: 'consumer', title: string })
 
-export const consumer = {
-  base: 'https://example.org/client/',
-  root: 'tests/fixtures/consumer/public',
-  paths: ['', 'post/', 'categories/', 'tags/', 'tags/test/'],
-  skip: 'Skip to main content',
-  navigation: 'Main',
-}
+const corporatePages = ['', 'about/', 'services/', 'news/', 'news/preview/', 'contact/', 'privacy/']
 
-export type Site = typeof demo
+export const sites: Site[] = [
+  {
+    id: 'corporate',
+    role: 'demo',
+    baseURL: 'http://localhost:1313/corp/',
+    root: 'exampleSite/public',
+    locale: 'ja-JP',
+    requiredPages: corporatePages,
+    skip: '本文へ',
+    navigation: 'メイン',
+    cta: ['contact/'],
+    noindex: true,
+    visual: {
+      ...Object.fromEntries(corporatePages.map(path => [path, [375, 1280]])),
+      'about/': [375, 608, 1280],
+      'services/': [375, 864, 1280],
+    },
+  },
+  {
+    id: 'consumer',
+    role: 'consumer',
+    baseURL: 'https://example.org/client/',
+    root: 'tests/fixtures/consumer/public',
+    locale: 'en-US',
+    requiredPages: ['', 'post/', 'categories/', 'tags/', 'tags/test/', 'news/', 'news/新着/'],
+    skip: 'Skip to main content',
+    navigation: 'Main',
+    cta: [],
+    noindex: false,
+    title: 'Acme',
+    visual: {},
+  },
+]
+
+// Only filesystem paths and raw paths from the site definitions need encoding.
+export function pageURL(site: Site, path: string) {
+  return site.baseURL + path.split('/').map(encodeURIComponent).join('/')
+}
 
 // Resolve URLs against the local build, including the site's base path.
 export function localFile(site: Site, url: URL) {
-  if (!url.href.startsWith(site.base)) throw new Error(`Outside ${site.base}: ${url}`)
-  const path = decodeURIComponent(url.pathname.slice(new URL(site.base).pathname.length))
+  if (!url.href.startsWith(site.baseURL)) throw new Error(`Outside ${site.baseURL}: ${url}`)
+  const path = decodeURIComponent(url.pathname.slice(new URL(site.baseURL).pathname.length))
   const root = realpathSync(site.root)
   const target = resolve(root, path)
+  if (target !== root && !target.startsWith(root + sep)) throw new Error(`Outside build: ${target}`)
   const file = realpathSync(statSync(target).isDirectory() ? resolve(target, 'index.html') : target)
   if (!file.startsWith(root + sep)) throw new Error(`Outside build: ${file}`)
   const stat = statSync(file)
@@ -38,10 +75,10 @@ export async function openPage(page: Page, site: Site, path: string) {
   page.on('requestfailed', request => failures.push(request.url()))
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
-    if (!url.href.startsWith(site.base)) return route.abort()
+    if (!url.href.startsWith(site.baseURL)) return route.abort()
     await route.fulfill({ path: localFile(site, url) })
   })
-  const url = site.base + path
+  const url = pageURL(site, path)
   const response = await page.goto(url)
   expect(response?.ok()).toBe(true)
   expect(failures, 'Failed or off-site resource requests').toEqual([])

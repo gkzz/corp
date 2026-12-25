@@ -10,7 +10,6 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/visual/snapshots/{arg}{ext}',
   use: {
     browserName: 'chromium',
-    locale: 'ja-JP',
     timezoneId: 'Asia/Tokyo',
     reducedMotion: 'reduce',
     serviceWorkers: 'block',

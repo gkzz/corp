@@ -128,7 +128,23 @@ plus the company page at 608 px and services at 864 px.
 Inspect failures in `test-results/playwright/` before the next run or
 download the CI artifact within one day. For intentional layout changes,
 run `mise run test:visual:update`, review each changed PNG in
-`tests/visual/snapshots/`, then rerun `mise run test:browser`.
+`tests/visual/snapshots/<site-id>/`, then rerun `mise run test:browser`.
+
+#### Adding another demo
+
+The theme owns shared layouts, styles and translations. Each demo owns
+its content, images and Hugo configuration. The current corporate demo
+lives in `exampleSite/`. To cover another industry with the same tests:
+
+1. Build the demo in `test:prepare` and mount its output read-only in
+   `tests/playwright.sh`.
+2. Add a demo to `sites` in [tests/site.ts](tests/site.ts). Give it a
+   unique ID, its own output path, a base URL ending in `/`, locale,
+   labels, contact links and indexing policy. List required pages and
+   visual targets with raw paths such as `news/新着/` and widths in pixels.
+3. Create and review the new baselines with the update task above.
+   Keep the independent consumer fixture minimal. It checks theme defaults
+   and catches demo settings leaking into other sites.
 
 ### Optional browser checks with Codex
 
