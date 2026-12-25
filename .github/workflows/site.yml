@@ -19,6 +19,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      preview_id: ${{ steps.preview-assets.outputs.artifact-id }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -55,6 +57,58 @@ jobs:
             exampleSite/public/
           if-no-files-found: error
           retention-days: 1
+
+      - name: Save checked preview assets
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.repository == 'gkzz/corp' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]'
+        id: preview-assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: preview-assets
+          path: exampleSite/public/
+          if-no-files-found: error
+          retention-days: 1
+
+  preview:
+    needs: check
+    if: needs.check.outputs.preview_id != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - name: Install Wrangler
+        run: npm install --no-save --no-audit --no-fund "wrangler@$WRANGLER_VERSION"
+
+      - name: Download checked static files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.check.outputs.preview_id }}
+          merge-multiple: true
+          path: public
+
+      - name: Publish Worker Preview
+        id: publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+        run: |
+          cat > wrangler.json <<'JSON'
+          {
+            "name": "corp",
+            "compatibility_date": "2026-12-25",
+            "assets": { "directory": "./public", "html_handling": "force-trailing-slash" },
+            "previews": {}
+          }
+          JSON
+          result=$(./node_modules/.bin/wrangler preview --name "$PREVIEW_NAME" --json)
+          url=$(jq -er '.preview.urls[0]' <<< "$result")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "[Open $PREVIEW_NAME]($url)" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'gkzz/corp'

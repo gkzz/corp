@@ -120,7 +120,26 @@ profile. Site builds and CI checks do not need pnpm or a browser.
 Only the demo uses Cloudflare Workers Static Assets. Pull requests run
 `mise run check` and a Wrangler dry run without Cloudflare credentials.
 Pushes to `main` in `gkzz/corp` deploy the checked files to the `corp`
-Worker. The workflow does not publish branch previews.
+Worker.
+
+### Pull request previews
+
+For same-repository PRs except Dependabot PRs, a separate job publishes
+the checked static files to a [Worker Preview](https://developers.cloudflare.com/workers/previews/)
+named `pr-<number>`. Open the staging deployment link or the Actions job
+summary. New commits update the same public URL. The canonical URL still
+points to production.
+
+Set `CLOUDFLARE_ACCOUNT_ID` and a dedicated `CLOUDFLARE_API_TOKEN` in the
+`staging` GitHub environment. Enable a workers.dev subdomain on the account.
+The preview job runs without a checkout and uses no production routes.
+Only allow trusted contributors to change workflows. The staging token
+can write to other Workers in the same account.
+
+Closing a PR does not remove its preview. To remove it manually, run
+`wrangler preview delete --name pr-<number>` for the `corp` Worker.
+
+### Production
 
 Before the first deployment, maintainers should:
 
