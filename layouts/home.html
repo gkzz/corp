@@ -1,0 +1,32 @@
+{{ define "main" }}
+<section class="hero">
+  {{ partial "waves.html" . }}
+  <div class="wrap">
+    <div class="label">Software &amp; Engineering</div>
+    <h1>{{ range .Params.headline }}<span>{{ . }}</span>{{ end }}</h1>
+    {{ .Content }}
+    {{ with site.GetPage "/services" }}<a class="button" href="{{ .RelPermalink }}">事業内容を見る <span aria-hidden="true">↗</span></a>{{ end }}
+  </div>
+</section>
+{{ with site.GetPage "/news" }}
+<section class="wrap strip">
+  <h2 lang="en">News</h2>
+  {{ partial "news.html" (first 3 .RegularPages.ByDate.Reverse) }}
+</section>
+{{ end }}
+{{ with site.GetPage "/services" }}
+<section class="tint"><div class="wrap section">
+  <div class="label">{{ .Params.label }}</div>
+  <h2>{{ .Title }}</h2>
+  {{ partial "services.html" . }}
+</div></section>
+{{ end }}
+{{ with site.GetPage "/about" }}
+<section class="wrap section">
+  <div class="label">{{ .Params.label }}</div>
+  <h2>{{ .Title }}</h2>
+  <p>{{ .Params.summary }}</p>
+  <a class="link" href="{{ .RelPermalink }}">私たちについて →</a>
+</section>
+{{ end }}
+{{ end }}

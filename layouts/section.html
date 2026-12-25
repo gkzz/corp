@@ -1,0 +1,8 @@
+{{ define "main" }}
+<div class="wrap section">
+  <div class="label">{{ .Params.label }}</div>
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  {{ partial "news.html" .RegularPages.ByDate.Reverse }}
+</div>
+{{ end }}

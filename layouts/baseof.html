@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
+  <meta name="description" content="{{ .Description | default (.Summary | plainify) | default site.Params.description }}">
+  {{ if site.Params.preview }}<meta name="robots" content="noindex">{{ end }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ with resources.Get "site.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{ end }}
+</head>
+<body>
+  <a href="#main" class="skip">本文へ</a>
+  <header class="wrap">
+    <a class="brand" href="{{ site.Home.RelPermalink }}">
+      <svg width="37" height="32" viewBox="0 0 37 32" aria-hidden="true">
+        <path fill="currentColor" d="M0 32 15 0h9L9 32zm13 0L28 0h9L22 32z"/>
+        <circle fill="#ff693e" cx="32" cy="27" r="5"/>
+      </svg>{{ site.Title }}
+    </a>
+    <nav aria-label="メイン">
+      {{ range where site.Pages "Weight" "gt" 0 }}
+        <a href="{{ .RelPermalink }}" {{ if or (eq $ .) (.IsAncestor $) }}aria-current="true"{{ end }}>{{ .Title }}</a>
+      {{ end }}
+    </nav>
+  </header>
+  <main id="main">{{ block "main" . }}{{ end }}</main>
+  <footer><div class="wrap">
+    <span>© {{ now.Year }} {{ site.Title }}{{ if site.Params.preview }}　試験公開中・掲載内容は仮のものです{{ end }}</span>
+    {{ with site.GetPage "/privacy" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+  </div></footer>
+</body>
+</html>

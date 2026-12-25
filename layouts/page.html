@@ -1,0 +1,27 @@
+{{ define "main" }}
+<article class="wrap section">
+  {{ if eq .Section "news" }}
+    <div class="label">News　{{ .Date.Format "2006.01.02" }}</div>
+  {{ else }}
+    <div class="label">{{ .Params.label }}</div>
+  {{ end }}
+  <h1>{{ .Title }}</h1>
+  {{ if .Params.offerings }}{{ partial "services.html" . }}{{ end }}
+  <div class="copy">
+    {{ if eq .File.ContentBaseName "about" }}<p>{{ site.Title }}</p>{{ end }}
+    {{ .Content }}
+    {{ if eq .File.ContentBaseName "contact" }}
+      {{ with site.Params.email }}
+        <a class="button" href="mailto:{{ . }}">{{ . }} ↗</a>
+      {{ else }}
+        <p class="notice">現在、窓口の開設準備中です。メールでの受付はまだ開始していません。</p>
+      {{ end }}
+      {{ with site.GetPage "/privacy" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+    {{ else if eq .Section "news" }}
+      <a class="link" href="{{ .Parent.RelPermalink }}">← お知らせ一覧</a>
+    {{ else }}
+      {{ with site.GetPage "/contact" }}<a class="link" href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+    {{ end }}
+  </div>
+</article>
+{{ end }}
