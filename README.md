@@ -126,7 +126,7 @@ and styles at 320 px. Screenshots cover the demo at 375 and 1280 px,
 plus the company page at 608 px and services at 864 px.
 
 Inspect failures in `test-results/playwright/` before the next run or
-download the CI artifact within seven days. For intentional layout changes,
+download the CI artifact within one day. For intentional layout changes,
 run `mise run test:visual:update`, review each changed PNG in
 `tests/visual/snapshots/`, then rerun `mise run test:browser`.
 

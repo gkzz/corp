@@ -58,7 +58,7 @@ jobs:
           name: playwright-failures-${{ github.run_attempt }}
           path: test-results/playwright/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 1
 
   worker-check:
     runs-on: ubuntu-latest
