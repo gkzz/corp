@@ -1,0 +1,10 @@
+[mcp_servers.playwright]
+command = "pnpm"
+args = [
+  "exec",
+  "playwright-mcp",
+  "--browser", "chromium",
+  "--headless",
+  "--isolated",
+]
+startup_timeout_sec = 60

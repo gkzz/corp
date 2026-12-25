@@ -4,3 +4,5 @@
 /exampleSite/.hugo_build.lock
 /exampleSite/resources/
 /exampleSite/public/
+/.playwright-mcp/
+/node_modules/

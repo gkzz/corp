@@ -1,0 +1,9 @@
+<footer>
+  <div class="wrap">
+    <div class="copyright">
+      <span>© {{ now.Year }} {{ site.Title }}</span>
+      {{ with site.Params.footerNote }}<span>{{ . }}</span>{{ end }}
+    </div>
+    {{ with site.Params.privacyPage }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+  </div>
+</footer>
