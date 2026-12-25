@@ -1,0 +1,16 @@
+baseURL = "http://localhost:1313/corp/"
+title = "Corp"
+defaultContentLanguage = "ja"
+hasCJKLanguage = true
+disableKinds = ["taxonomy", "term"]
+timeZone = "Asia/Tokyo"
+
+[params]
+description = "私たちは、ソフトウェア開発と運用の改善を支援する技術チームです。"
+preview = true
+footerNote = "試験公開中・掲載内容は仮のものです"
+privacyPage = "/privacy"
+contactPage = "/contact"
+
+[[module.imports]]
+path = "github.com/gkzz/corp"

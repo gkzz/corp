@@ -1,0 +1,27 @@
+{{ define "main" }}
+<article class="wrap section">
+  {{ if .Parent.Params.backText }}
+    <div class="label">{{ .Parent.Params.label | default .Parent.Title }}{{ with .Date }}　{{ .Format "2006.01.02" }}{{ end }}</div>
+  {{ else }}
+    {{ with .Params.label }}<div class="label">{{ . }}</div>{{ end }}
+  {{ end }}
+  <h1>{{ .Title }}</h1>
+  {{ if .Params.offerings }}{{ partial "services.html" . }}{{ end }}
+  <div class="copy">
+    {{ if .Params.showSiteTitle }}<p>{{ site.Title }}</p>{{ end }}
+    {{ .Content }}
+    {{ if .Params.contact }}
+      {{ with site.Params.email }}
+        <a class="button" href="mailto:{{ . }}">{{ . }} ↗</a>
+      {{ else }}
+        {{ with .Params.notice }}<p class="notice">{{ . }}</p>{{ end }}
+      {{ end }}
+      {{ with site.Params.privacyPage }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+    {{ else if .Parent.Params.backText }}
+      <a class="link" href="{{ .Parent.RelPermalink }}">← {{ .Parent.Params.backText }}</a>
+    {{ else }}
+      {{ with site.Params.contactPage }}{{ with site.GetPage . }}<a class="link" href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}{{ end }}
+    {{ end }}
+  </div>
+</article>
+{{ end }}

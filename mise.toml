@@ -1,0 +1,19 @@
+[tools]
+hugo-extended = "0.165.0"
+go = "1.26.0"
+
+[tasks.build]
+run = """
+rm -rf exampleSite/public
+hugo --source exampleSite --minify --panicOnWarning
+"""
+
+[tasks.dev]
+run = "hugo server --source exampleSite --disableFastRender"
+
+[tasks.check]
+depends = ["build"]
+run = """
+hugo version | grep -F '+extended'
+python3 tests/check.py
+"""
