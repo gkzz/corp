@@ -1,6 +1,14 @@
 # Corp
 
-A minimal Hugo theme for small businesses without dedicated IT staff.
+Corp is a reusable Hugo theme for small businesses without dedicated IT staff.
+It provides shared layouts, styles and translations. [Import Corp as a Hugo
+module](#installation) in your own site and keep your business details,
+content and images there.
+
+The [example site](exampleSite/) uses sample data to demonstrate the theme
+and test changes. To publish your business website, build and deploy your
+own Hugo project. You choose the hosting provider and configure the domain
+and deployment credentials in that project.
 
 ## Design Philosophy
 
