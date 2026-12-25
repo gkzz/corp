@@ -6,3 +6,8 @@
 /exampleSite/public/
 /.playwright-mcp/
 /node_modules/
+/test-results/
+/tests/node_modules/
+/tests/fixtures/consumer/.hugo_build.lock
+/tests/fixtures/consumer/public/
+/tests/fixtures/consumer/resources/

@@ -107,6 +107,45 @@ The demo's `go.mod` points to the repository root. Each build replaces
 `exampleSite/public/`. The check builds the demo and a temporary consumer,
 then verifies pages, internal links, CSS and subpath URLs.
 
+### Browser tests
+
+The separate `browser` CI job runs Chromium against local builds of the
+Japanese demo and an English site that imports Corp as a Hugo module.
+To reproduce it, start Docker and run these commands from the repository root.
+
+```sh
+mise run test:install
+mise run test:browser
+```
+
+The install task uses the lockfile in `tests/`. Docker pulls the matching
+Playwright image on first use. The container runs without network access
+and reads the built files and screenshot baselines from read-only mounts.
+The integration tests check keyboard navigation, canonical URLs, links
+and styles at 320 px. Screenshots cover the demo at 375 and 1280 px,
+plus the company page at 608 px and services at 864 px.
+
+Inspect failures in `test-results/playwright/` before the next run or
+download the CI artifact within one day. For intentional layout changes,
+run `mise run test:visual:update`, review each changed PNG in
+`tests/visual/snapshots/<site-id>/`, then rerun `mise run test:browser`.
+
+#### Adding another demo
+
+The theme owns shared layouts, styles and translations. Each demo owns
+its content, images and Hugo configuration. The current corporate demo
+lives in `exampleSite/`. To cover another industry with the same tests:
+
+1. Build the demo in `test:prepare` and mount its output read-only in
+   `tests/playwright.sh`.
+2. Add a demo to `sites` in [tests/site.ts](tests/site.ts). Give it a
+   unique ID, its own output path, a base URL ending in `/`, locale,
+   labels, contact links and indexing policy. List required pages and
+   visual targets with raw paths such as `news/新着/` and widths in pixels.
+3. Create and review the new baselines with the update task above.
+   Keep the independent consumer fixture minimal. It checks theme defaults
+   and catches demo settings leaking into other sites.
+
 ### Optional browser checks with Codex
 
 For a trusted checkout, [Codex](https://developers.openai.com/codex/mcp/)
