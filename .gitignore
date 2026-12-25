@@ -5,5 +5,8 @@
 /exampleSite/resources/
 /exampleSite/public/
 /.wrangler/
-/.playwright-mcp/
 /node_modules/
+/test-results/
+/tests/fixtures/consumer/.hugo_build.lock
+/tests/fixtures/consumer/public/
+/tests/fixtures/consumer/resources/

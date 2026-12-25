@@ -11,9 +11,29 @@ hugo --source exampleSite --minify --panicOnWarning
 [tasks.dev]
 run = "hugo server --source exampleSite --disableFastRender --baseURL http://localhost:1313/corp/"
 
-[tasks.check]
+[tasks."test:install"]
+tools = { node = "24.22.3", pnpm = "12.24.0" }
+run = "pnpm install --frozen-lockfile --ignore-scripts"
+
+[tasks."test:prepare"]
 depends = ["build"]
 run = """
 hugo version | grep -F '+extended'
-python3 tests/check.py
+hugo --source tests/fixtures/consumer --panicOnWarning --cleanDestinationDir
 """
+
+[tasks.check]
+depends = ["test:prepare"]
+run = "bash tests/playwright.sh"
+
+[tasks."test:integration"]
+depends = ["test:prepare"]
+run = "bash tests/playwright.sh integration"
+
+[tasks."test:visual"]
+depends = ["test:prepare"]
+run = "bash tests/playwright.sh visual"
+
+[tasks."test:visual:update"]
+depends = ["test:prepare"]
+run = "bash tests/playwright.sh visual --update-snapshots=changed"

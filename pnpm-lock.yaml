@@ -185,36 +185,35 @@ importers:
 
   .:
     devDependencies:
-      '@playwright/mcp':
-        specifier: 0.0.88
-        version: 0.0.88
+      '@playwright/test':
+        specifier: 1.66.1
+        version: 1.66.1
 
 packages:
 
-  '@playwright/mcp@0.0.88':
-    resolution: {integrity: sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==}
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright-core@1.67.0-alpha-2026-12-17:
-    resolution: {integrity: sha512-LymChEMSLzy078m76/4pJppfkzZvLmxzh/B0HGxWD/c5sKZgFidW+FWrKTZLhgws1l+83xIWSbbBuKeoZ9bzgA==}
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.67.0-alpha-2026-12-17:
-    resolution: {integrity: sha512-jj00ij7YPDBogv8AoxQwwf88fpXatfeDM/BJ3D7u+9i9/jQzvKJVvdqh7a8O7yQqmS2YpthvQRnwX2NPIKaYng==}
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
     engines: {node: '>=20'}
     hasBin: true
 
 snapshots:
 
-  '@playwright/mcp@0.0.88':
+  '@playwright/test@1.66.1':
     dependencies:
-      playwright: 1.67.0-alpha-2026-12-17
-      playwright-core: 1.67.0-alpha-2026-12-17
+      playwright: 1.66.1
 
-  playwright-core@1.67.0-alpha-2026-12-17: {}
+  playwright-core@1.66.1: {}
 
-  playwright@1.67.0-alpha-2026-12-17:
+  playwright@1.66.1:
     dependencies:
-      playwright-core: 1.67.0-alpha-2026-12-17
+      playwright-core: 1.66.1

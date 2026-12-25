@@ -83,40 +83,39 @@ choose how much to keep.
 
 ## Development
 
-Maintainers use Playwright MCP for optional browser checks and Renovate
-for dependency updates. Neither tool is required to build a site with Corp.
-
-Install [mise](https://mise.jdx.dev/) and Python 3.9+.
-Mise manages the pinned versions of Hugo Extended and Go.
+Install [mise](https://mise.jdx.dev/) to use the pinned Hugo Extended and Go
+versions. The demo's `go.mod` points to the repository root. Each build
+replaces `exampleSite/public/`.
 
 ```sh
 mise install
 mise run dev
 mise run build
+```
+
+### Playwright tests
+
+Install Docker for the test suite. The install task uses Node.js and pnpm
+to install Playwright Test. The browser runs offline in the matching
+Playwright container. The first run downloads the image.
+
+```sh
+mise run test:install
 mise run check
 ```
 
-The demo's `go.mod` points to the repository root. Each build replaces
-`exampleSite/public/`. The check builds the demo and a temporary consumer,
-then verifies pages, internal links, CSS and subpath URLs.
+Run `mise run test:integration` to check the demo and an independent Hugo
+Modules site under a subpath. The tests check page inventories, canonical
+URLs, links, CSS, navigation labels and mobile overflow.
 
-### Optional browser checks with Codex
+Run `mise run test:visual` to compare all seven demo pages at 375 and
+1280 px, company details at 608 px and services at 864 px. Chromium
+loads the local build. Only screenshots use a fixed copyright year.
 
-For a trusted checkout, [Codex](https://developers.openai.com/codex/mcp/)
-loads [Playwright MCP](https://github.com/microsoft/playwright-mcp) from
-[.codex/config.toml](.codex/config.toml). Playwright MCP requires Node.js
-20 or later. Make both `node` and `pnpm` available on the Codex PATH.
-Install the matching Chromium build once and repeat after updating MCP.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm exec playwright-mcp install-browser chromium
-```
-
-Start a new Codex session and run `mise run dev`. Ask Codex to open the
-local demo in Playwright at 320 and 375 px, then check the company details
-around 608 px and service cards around 864 px. The browser uses an isolated
-profile. Site builds and CI checks do not need pnpm or a browser.
+Review differences in `test-results/playwright/` or the CI artifact
+`playwright-failures`. For intentional changes, run
+`mise run test:visual:update`, inspect the PNGs in
+`tests/visual/snapshots/` and rerun `mise run check` before committing.
 
 ## Demo deployment
 
