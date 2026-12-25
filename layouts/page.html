@@ -1,7 +1,10 @@
 {{ define "main" }}
 <article class="wrap section">
   {{ if .Parent.Params.backText }}
-    <div class="label">{{ .Parent.Params.label | default .Parent.Title }}{{ with .Date }}　{{ .Format "2006.01.02" }}{{ end }}</div>
+    <div class="label">
+      <span>{{ .Parent.Params.label | default .Parent.Title }}</span>
+      {{ with .Date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2006.01.02" }}</time>{{ end }}
+    </div>
   {{ else }}
     {{ with .Params.label }}<div class="label">{{ . }}</div>{{ end }}
   {{ end }}

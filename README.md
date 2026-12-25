@@ -1,6 +1,25 @@
 # Corp
 
-A minimal Hugo theme for corporate websites.
+A minimal Hugo theme for small businesses without dedicated IT staff.
+
+## Design Philosophy
+
+The website is a digital business card. Customers can find the address,
+regular hours, services and contact details in one place. Business owners
+use their usual social accounts for promotions, temporary closures and
+recent work. They can post updates without learning Git, Hugo or TOML.
+
+- Keep business details and links in TOML, descriptions in Markdown and
+  images in the site. Share the same templates and CSS across clients.
+- Link to social profiles, maps and booking services. Avoid embedded feeds
+  and forms that require collecting customer data.
+- Start with a small screen and keep navigation visible. Use system fonts
+  and local CSS without JavaScript, CSS frameworks or Node.js dependencies.
+- Serve static files over HTTPS on a custom domain. No CMS or database
+  is required.
+
+These principles guide development. The [configuration](#configuration)
+section lists the settings supported today.
 
 ## Demo
 
@@ -33,12 +52,12 @@ matter to `content/_index.md`.
 label = "Acme"
 headline = ["Better tools", "for small teams"]
 servicesPage = "/services"
-newsPage = "/news"
 aboutPage = "/about"
 +++
 ```
 
-All three page references are optional. Set a positive `weight` on pages
+Page references are optional. Add `newsPage = "/news"` only if someone
+will maintain the news section. Set a positive `weight` on pages
 to include them in the navigation. See [sample content](exampleSite/content/)
 for service cards, link labels and news posts.
 
