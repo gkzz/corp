@@ -63,8 +63,9 @@ def check(root, base, expected, *, labels, contact=None, allow_extra=False):
         html = resolve_inside(root, name).read_text()
         parser = Links()
         parser.feed(html)
-        if name == "index.html" and parser.canonical != base:
-            raise SystemExit(f"Unexpected home URL: {parser.canonical}")
+        expected_url = urljoin(base, name.removesuffix("index.html") if Path(name).name == "index.html" else name)
+        if parser.canonical != expected_url:
+            raise SystemExit(f"{name}: expected canonical {expected_url}, got {parser.canonical}")
         if [urljoin(base + name, href) for href in parser.ctas] != ([base + contact] if contact else []):
             raise SystemExit(f"{name}: unexpected contact links: {parser.ctas}")
         if (parser.skip_text, parser.nav_label) != labels:

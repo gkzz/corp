@@ -79,8 +79,7 @@ choose how much to keep.
 - To keep a public archive without a navigation link, also remove
   `weight` from `content/news/_index.md`. Existing URLs still work.
 - To stop publishing news entirely, remove `newsPage` and move
-  `content/news/` outside the site. Publish a clean build so previously
-  generated pages are removed.
+  `content/news/` outside the site. Publish a clean build to remove old pages.
 
 ## Development
 
@@ -135,9 +134,12 @@ Before the first deployment, maintainers should:
 4. Ensure HTTP redirects to HTTPS. If the zone does not already enforce
    HTTPS, use a redirect rule scoped to `corp.gkzz.dev`.
 
-After deployment, CI checks the HTTPS home page and the HTTP redirect.
-If initial DNS or certificate provisioning outlasts the check, verify the
-domain in Cloudflare before rerunning the failed job.
+The deploy job checks that the commit is still the tip of `main` before
+publishing. The verify job checks that `https://corp.gkzz.dev/version.txt`
+contains the deployed commit SHA, then checks the HTTPS home page and HTTP
+redirect. If initial DNS or TLS provisioning delays verification, wait for it
+to complete and rerun only the failed verify job. This confirms the same
+deployment without deploying again.
 
 ## License
 
