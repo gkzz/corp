@@ -1,0 +1,11 @@
+baseURL = "https://gkzz.github.io/corp/"
+title = "Corp"
+defaultContentLanguage = "ja"
+hasCJKLanguage = true
+disableKinds = ["taxonomy", "term"]
+timeZone = "Asia/Tokyo"
+
+[params]
+description = "私たちは、ソフトウェア開発と運用の改善を支援する技術チームです。"
+email = ""
+preview = true

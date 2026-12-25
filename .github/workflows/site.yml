@@ -1,0 +1,96 @@
+name: Site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install mise tools
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
+        with:
+          install: true
+          cache: true
+
+      - name: Build and check the site
+        run: mise run check
+
+  vee-diff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.26.0'
+          cache: false
+
+      - name: Compare dependencies with vee
+        id: vee
+        uses: gkzz/vee/.github/actions/vee-diff@60fd68f1eb110bc3a50919ad5c4bfe5ed6cdd1fe
+
+      - name: Summarize vee result
+        if: ${{ !cancelled() }}
+        env:
+          ACTION_OUTCOME: ${{ steps.vee.outcome }}
+          DIFF_STATUS: ${{ steps.vee.outputs.diff-status || 'skipped' }}
+          SHOW_STATUS: ${{ steps.vee.outputs.show-status || 'skipped' }}
+        run: |
+          {
+            echo '### vee dependency comparison'
+            echo "- Action: $ACTION_OUTCOME"
+            echo "- diff: $DIFF_STATUS"
+            echo "- show: $SHOW_STATUS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install mise tools
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
+        with:
+          install: true
+          cache: true
+
+      - name: Build the site
+        run: mise run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
