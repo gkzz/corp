@@ -1,4 +1,4 @@
-"""Check the Pages artifact and an independent Hugo Modules consumer."""
+"""Check the local demo and an independent Hugo Modules consumer."""
 
 from html.parser import HTMLParser
 from pathlib import Path
@@ -58,7 +58,7 @@ def check(root, base, expected, *, allow_extra=False):
 demo = {"index.html"} | {
     f"{p}/index.html" for p in ("about", "services", "news", "news/preview", "contact", "privacy")
 }
-check(Path("exampleSite/public"), "https://gkzz.github.io/corp/", demo, allow_extra=True)
+check(Path("exampleSite/public"), "http://localhost:1313/corp/", demo, allow_extra=True)
 
 with TemporaryDirectory() as temp:
     site = Path(temp)

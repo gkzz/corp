@@ -1,4 +1,4 @@
-baseURL = "https://gkzz.github.io/corp/"
+baseURL = "http://localhost:1313/corp/"
 title = "Corp"
 defaultContentLanguage = "ja"
 hasCJKLanguage = true

@@ -4,7 +4,7 @@ label = "Privacy Policy"
 +++
 ## サイトの利用について
 
-このサイトは GitHub Pages で配信しています。独自のアクセス解析ツールや広告、入力フォームは設置していません。配信に伴う情報の取り扱いについては [GitHub のプライバシー声明](https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement) をご覧ください。
+このサイトはローカルで閲覧するためのサンプルです。アクセス解析ツールや広告、入力フォームは設置していません。
 
 ## お問い合わせ情報の取り扱い
 

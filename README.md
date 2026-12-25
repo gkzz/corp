@@ -4,9 +4,9 @@ A minimal Hugo theme for corporate websites.
 
 ## Demo
 
-[GitHub Pages](https://gkzz.github.io/corp/) serves the Japanese sample in
-[`exampleSite/`](exampleSite/). Its preview notice and `noindex` setting apply
-only to the demo.
+Run `mise run dev` after [setup](#development) and open the Japanese
+[example site](exampleSite/) at <http://localhost:1313/corp/>.
+The preview notice and `noindex` setting apply only to the demo.
 
 ## Installation
 
@@ -60,8 +60,7 @@ mise run check
 
 The demo's `go.mod` points to the repository root. Each build replaces
 `exampleSite/public/`. The check builds the demo and a temporary consumer,
-then verifies pages, internal links, CSS and subpath URLs. On pushes to
-`main`, GitHub Pages deploys the checked demo artifact.
+then verifies pages, internal links, CSS and subpath URLs.
 
 ## License
 
