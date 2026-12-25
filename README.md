@@ -101,9 +101,9 @@ then verifies pages, internal links, CSS and subpath URLs.
 
 For a trusted checkout, [Codex](https://developers.openai.com/codex/mcp/)
 loads [Playwright MCP](https://github.com/microsoft/playwright-mcp) from
-[.codex/config.toml](.codex/config.toml). Make pnpm available
-on the Codex PATH. Install the matching Chromium build once and repeat
-after updating the MCP version.
+[.codex/config.toml](.codex/config.toml). Playwright MCP requires Node.js
+20 or later. Make both `node` and `pnpm` available on the Codex PATH.
+Install the matching Chromium build once and repeat after updating MCP.
 
 ```sh
 pnpm install --frozen-lockfile
