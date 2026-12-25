@@ -1,6 +1,14 @@
 # Corp
 
-A minimal Hugo theme for small businesses without dedicated IT staff.
+Corp is a reusable Hugo theme for small businesses without dedicated IT staff.
+It provides shared layouts, styles and translations. [Import Corp as a Hugo
+module](#installation) in your own site and keep your business details,
+content and images there.
+
+The [example site](exampleSite/) uses sample data to demonstrate the theme
+and test changes. To publish your business website, build and deploy your
+own Hugo project. You choose the hosting provider and configure the domain
+and deployment credentials in that project.
 
 ## Design Philosophy
 
@@ -26,6 +34,8 @@ section lists the settings supported today.
 Run `mise run dev` after [setup](#development) and open the Japanese
 [example site](exampleSite/) at <http://localhost:1313/corp/>.
 The preview notice and `noindex` setting apply only to the demo.
+CI builds and checks the demo without publishing it. The
+[publishing action](#demo-publishing-action) is reserved for this demo.
 
 ## Installation
 
@@ -113,7 +123,64 @@ pnpm exec playwright-mcp install-browser chromium
 Start a new Codex session and run `mise run dev`. Ask Codex to open the
 local demo in Playwright at 320 and 375 px, then check the company details
 around 608 px and service cards around 864 px. The browser uses an isolated
-profile. Site builds and CI checks do not need pnpm or a browser.
+profile. The Hugo build and site checks do not need pnpm or a browser.
+
+### Publishing tools for maintainers
+
+Theme users can skip these tools. To work on the demo publishing action,
+install Node.js 22.19.0 or later and the exact pnpm version specified by
+`packageManager` in the [action manifest](.github/actions/publish-worker/package.json).
+Both tasks check the active pnpm version before installing dependencies.
+
+- Run `mise run worker-lock` after editing the action manifest. Review and
+  commit the updated lockfile alongside the manifest.
+- Run `mise run worker-check` to install the locked dependencies in a temporary
+  directory with install scripts disabled and print the Wrangler version.
+  CI runs this check separately without Cloudflare credentials.
+
+### Demo publishing action
+
+This repository maintains the [action](.github/actions/publish-worker/action.yml)
+and checks Wrangler without credentials. A separate repository owns
+the calling workflows, staging and production configuration, and secrets.
+The action expects a numeric `artifact-id` from the same workflow run, plus the
+Cloudflare `account-id` and `api-token` for the target environment. The
+`url` output is set only for a pull request preview.
+
+1. Build and check the demo at the theme revision pinned by the
+   caller. Record that pin alongside the build so it can be verified.
+   The marker below identifies the **caller's** `GITHUB_SHA`. For a push to
+   `main`, this is the pushed commit. For a `pull_request` check, it is
+   the test merge commit, which can differ from the PR head.
+2. After `mise run check`, the calling workflow must write that full SHA
+   followed by a single LF in `exampleSite/public/version.txt`. The check rebuilds
+   the directory and does not create this file.
+3. Upload the contents of `exampleSite/public/` so the static files and
+   revision marker sit at the artifact root. The action downloads them
+   into `exampleSite/public/`. An example artifact contains:
+
+   ```text
+   index.html
+   version.txt
+   news/
+     index.html
+   ```
+
+4. Before granting access to credentials, the caller must verify that the
+   artifact ID came from the expected repository, workflow run, successful
+   build job and revision. A matching `version.txt` alone cannot prove
+   provenance because the artifact producer controls its contents.
+5. In a clean publishing job, check out the reviewed Corp commit by full
+   SHA and place the entire action directory at `.github/actions/publish-worker/`
+   in the workspace. Invoke it with `uses: ./.github/actions/publish-worker`.
+   Supply `wrangler.staging.jsonc` for PR previews or `wrangler.jsonc` for
+   pushes to main at the workspace root from a trusted revision.
+   Both configs must point to `./exampleSite/public`. Keep the action and
+   config out of the artifact. Never load executable code or configuration
+   from a PR in the job that receives credentials.
+
+The action does not support `workflow_run`. It downloads from the current
+run and compares the marker with the current event's `GITHUB_SHA`.
 
 ## License
 
