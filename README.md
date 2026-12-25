@@ -1,22 +1,21 @@
 # Corp
 
-A minimal Hugo theme for small businesses without dedicated IT staff.
+A minimal Hugo theme for small business websites.
+
+Corp uses semantic HTML and minimal CSS. The theme adds no JavaScript
+to the pages it generates. You can host the static files anywhere.
 
 ## Design Philosophy
 
-The website is a digital business card. Customers can find the address,
-regular hours, services and contact details in one place. Business owners
-use their usual social accounts for promotions, temporary closures and
-recent work. They can post updates without learning Git, Hugo or TOML.
+Help visitors find services, opening hours, directions and contact details
+on any screen. Keep the site simple enough to maintain for years.
 
-- Keep business details and links in TOML, descriptions in Markdown and
-  images in the site. Share the same templates and CSS across clients.
-- Link to social profiles, maps and booking services. Avoid embedded feeds
-  and forms that require collecting customer data.
-- Start with a small screen and keep navigation visible. Use system fonts
-  and local CSS without JavaScript, CSS frameworks or Node.js dependencies.
-- Serve static files over HTTPS on a custom domain. No CMS or database
-  is required.
+- Use native HTML elements for navigation, links and interactive content.
+- Start with a mobile layout and keep navigation visible.
+- Use system fonts and local CSS. Avoid CSS frameworks and external fonts.
+- Configure the site in TOML and write content in Markdown.
+- Link to social profiles, maps and booking services instead of embedding them.
+- Build with Hugo Extended and Go. No Node.js, CMS or database is required.
 
 These principles guide development. The [configuration](#configuration)
 section lists the settings supported today.
@@ -24,6 +23,7 @@ section lists the settings supported today.
 ## Demo
 
 The Japanese [example site](exampleSite/) targets <https://corp.gkzz.dev/>.
+Only the demo uses Cloudflare Workers.
 For local development, run `mise run dev` after [setup](#development)
 and open <http://localhost:1313/corp/>.
 The preview notice and `noindex` setting apply only to the demo.
@@ -82,6 +82,9 @@ choose how much to keep.
   `content/news/` outside the site. Publish a clean build to remove old pages.
 
 ## Development
+
+Maintainers use Playwright MCP for optional browser checks and Renovate
+for dependency updates. Neither tool is required to build a site with Corp.
 
 Install [mise](https://mise.jdx.dev/) and Python 3.9+.
 Mise manages the pinned versions of Hugo Extended and Go.

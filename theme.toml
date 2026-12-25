@@ -1,7 +1,7 @@
 name = "Corp"
 license = "MIT"
 licenselink = "https://github.com/gkzz/corp/blob/main/LICENSE"
-description = "A minimal Hugo theme for corporate websites."
+description = "A minimal Hugo theme for small business websites."
 homepage = "https://github.com/gkzz/corp"
 demosite = "https://corp.gkzz.dev/"
 
