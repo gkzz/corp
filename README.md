@@ -167,8 +167,10 @@ Cloudflare `account-id` and `api-token` for the target environment. The
    build job and revision. A matching `version.txt` alone cannot prove
    provenance because the artifact producer controls its contents.
 5. Use a trusted checkout for the entire `.github/actions/publish-worker/`
-   directory (action, manifest and lockfile) and the production
-   `wrangler.jsonc` at the repository root. Keep these out of the artifact.
+   directory (action, manifest and lockfile) and, for production, the
+   `wrangler.jsonc` at the repository root. This repository does not yet
+   contain that production config. A later deployment PR must add it and
+   check it out from a trusted revision. Keep it out of the artifact.
    Never expose deployment credentials to code from a pull request.
 
 The action does not support `workflow_run`. It downloads from the current

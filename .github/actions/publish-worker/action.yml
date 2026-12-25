@@ -17,6 +17,12 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: "24"
+        package-manager-cache: false
+
     - name: Set up pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
@@ -81,4 +87,9 @@ runs:
       env:
         CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
-      run: '"$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" deploy --config wrangler.jsonc'
+      run: |
+        if [[ ! -s wrangler.jsonc ]]; then
+          echo "::error::Production deployment requires wrangler.jsonc from a trusted checkout at the repository root."
+          exit 1
+        fi
+        "$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" deploy --config wrangler.jsonc
