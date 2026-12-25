@@ -1,0 +1,77 @@
+name: Publish checked Worker assets
+description: Publish the checked demo to a PR preview or the production Worker.
+inputs:
+  artifact-id:
+    description: ID of the artifact from the check job
+    required: true
+  api-token:
+    description: Cloudflare token for the selected environment
+    required: true
+  account-id:
+    description: Cloudflare account for the selected environment
+    required: true
+outputs:
+  url:
+    description: Public URL of the PR preview
+    value: ${{ steps.preview.outputs.url }}
+runs:
+  using: composite
+  steps:
+    - name: Install Wrangler
+      shell: bash
+      env:
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
+      run: |
+        [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || { echo "::error::Missing or invalid artifact ID"; exit 1; }
+        npm install --no-save --no-audit --no-fund "wrangler@$WRANGLER_VERSION"
+
+    - name: Download checked assets
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      with:
+        artifact-ids: ${{ inputs.artifact-id }}
+        merge-multiple: true
+        path: ${{ github.event_name == 'pull_request' && 'exampleSite/public' || '.' }}
+
+    - name: Verify revision
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        grep -Fxq "$GITHUB_SHA" exampleSite/public/version.txt
+        if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::main now points to $head_sha. Refusing to deploy $GITHUB_SHA."
+            exit 1
+          fi
+        fi
+
+    - name: Publish Worker Preview
+      if: github.event_name == 'pull_request'
+      id: preview
+      shell: bash
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
+        PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+      run: |
+        cat > wrangler.json <<'JSON'
+        {
+          "name": "corp",
+          "compatibility_date": "2026-12-25",
+          "assets": { "directory": "./exampleSite/public", "html_handling": "force-trailing-slash" },
+          "previews": {}
+        }
+        JSON
+        result=$(./node_modules/.bin/wrangler preview --name "$PREVIEW_NAME" --json)
+        url=$(jq -er '.preview.urls[0]' <<< "$result")
+        echo "url=$url" >> "$GITHUB_OUTPUT"
+        echo "[Open $PREVIEW_NAME]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Deploy production Worker
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      shell: bash
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
+      run: ./node_modules/.bin/wrangler deploy
