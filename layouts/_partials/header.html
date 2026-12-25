@@ -5,9 +5,11 @@
       <circle fill="#ff693e" cx="32" cy="27" r="5"/>
     </svg>{{ site.Title }}
   </a>
+  {{ $contact := false }}
+  {{ with site.Params.contactPage }}{{ $contact = site.GetPage . }}{{ end }}
   <nav class="main-nav" aria-label="{{ T "mainNavigation" | default "Main" }}">
     {{ range where site.Pages "Weight" "gt" 0 }}
-      <a href="{{ .RelPermalink }}" {{ if or (eq $ .) (.IsAncestor $) }}aria-current="true"{{ end }}>{{ .Title }}</a>
+      <a href="{{ .RelPermalink }}"{{ if and $contact (eq . $contact) }} class="cta"{{ end }}{{ if or (eq $ .) (.IsAncestor $) }} aria-current="true"{{ end }}>{{ .Title }}</a>
     {{ end }}
   </nav>
 </header>

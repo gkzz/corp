@@ -56,10 +56,9 @@ aboutPage = "/about"
 +++
 ```
 
-Page references are optional. Add `newsPage = "/news"` only if someone
-will maintain the news section. Set a positive `weight` on pages
-to include them in the navigation. See [sample content](exampleSite/content/)
-for service cards, link labels and news posts.
+Page references are optional. Set a positive `weight` on a page to include
+it in the navigation. Only the page selected by `params.contactPage` gets
+button styling, regardless of its position.
 
 Set `params.contactPage` and `params.privacyPage` to enable contact and footer
 links. On a page with `contact = true`, the theme shows `params.email` or
@@ -68,6 +67,19 @@ the page's `notice` when no address is set.
 The skip link and navigation label are available in English and Japanese.
 To add or override translations, define `skipToContent` and `mainNavigation`
 in your site’s `i18n/<language>.toml` (see [English](i18n/en.toml)).
+
+### Optional news
+
+Add `newsPage = "/news"` to the home page front matter only if someone
+will maintain the news section. When adapting the [sample content](exampleSite/content/),
+choose how much to keep.
+
+- Remove `newsPage` from `content/_index.md` to hide the home page section.
+- To keep a public archive without a navigation link, also remove
+  `weight` from `content/news/_index.md`. Existing URLs still work.
+- To stop publishing news entirely, remove `newsPage` and move
+  `content/news/` outside the site. Publish a clean build so previously
+  generated pages are removed.
 
 ## Development
 
