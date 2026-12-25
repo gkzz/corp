@@ -5,6 +5,13 @@
     {
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/site\\.yml$/"],
+      "matchStrings": ["WRANGLER_VERSION: \"(?<currentValue>[0-9.]+)\""],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "wrangler"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/site\\.yml$/"],
       "matchStrings": ["jdx/mise-action@[^\\s]+\\s+with:\\s+version: \"(?<currentValue>[0-9.]+)\""],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "jdx/mise",

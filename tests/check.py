@@ -1,4 +1,4 @@
-"""Check the local demo and an independent Hugo Modules consumer."""
+"""Check the demo and an independent Hugo Modules consumer."""
 
 from html.parser import HTMLParser
 from pathlib import Path
@@ -15,9 +15,14 @@ class Links(HTMLParser):
         self.skip_text = None
         self.nav_label = None
         self.in_skip = False
+        self.canonical = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonical = attrs.get("href")
+        if tag != "a" and any((attrs.get(key) or "").startswith("http://") for key in ("src", "href")):
+            raise SystemExit(f"Insecure URL in {tag}: {attrs}")
         if tag == "nav":
             self.nav_label = attrs.get("aria-label")
         if tag == "a":
@@ -55,6 +60,8 @@ def check(root, base, expected, *, labels, allow_extra=False):
         html = resolve_inside(root, name).read_text()
         parser = Links()
         parser.feed(html)
+        if name == "index.html" and parser.canonical != base:
+            raise SystemExit(f"Unexpected home URL: {parser.canonical}")
         if (parser.skip_text, parser.nav_label) != labels:
             raise SystemExit(f"{name}: unexpected skip link or navigation label")
         if not parser.styles:
@@ -75,7 +82,7 @@ def check(root, base, expected, *, labels, allow_extra=False):
 demo = {"index.html"} | {
     f"{p}/index.html" for p in ("about", "services", "news", "news/preview", "contact", "privacy")
 }
-check(Path("exampleSite/public"), "http://localhost:1313/corp/", demo,
+check(Path("exampleSite/public"), "https://corp.gkzz.dev/", demo,
       labels=("本文へ", "メイン"), allow_extra=True)
 
 with TemporaryDirectory() as temp:

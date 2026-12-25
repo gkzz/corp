@@ -9,7 +9,7 @@ hugo --source exampleSite --minify --panicOnWarning
 """
 
 [tasks.dev]
-run = "hugo server --source exampleSite --disableFastRender"
+run = "hugo server --source exampleSite --disableFastRender --baseURL http://localhost:1313/corp/"
 
 [tasks.check]
 depends = ["build"]

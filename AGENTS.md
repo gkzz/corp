@@ -8,4 +8,4 @@
 - Run `mise run check` after changing site content, templates or build settings.
 - Renovate manages tool updates. Review the Hugo version reported by `vee diff` on pull requests.
 - Do not add analytics, contact forms or third-party assets without an explicit request.
-- Keep the demo local. CI checks the build without publishing it.
+- Deploy only the checked example site to the corp Worker from main via GitHub Actions. Keep PR checks free of Cloudflare credentials.
