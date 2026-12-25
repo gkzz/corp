@@ -34,10 +34,8 @@ section lists the settings supported today.
 Run `mise run dev` after [setup](#development) and open the Japanese
 [example site](exampleSite/) at <http://localhost:1313/corp/>.
 The preview notice and `noindex` setting apply only to the demo.
-CI checks the demo locally on the runner. The [publishing action](.github/actions/publish-worker/)
-is intended only for the demo and is not currently wired into CI.
-It expects the contents of `exampleSite/public/` as its artifact. Production
-deployment requires a separate `wrangler.jsonc` from a trusted checkout.
+CI builds and checks the demo without publishing it. The
+[publishing action](#demo-publishing-action) is reserved for this demo.
 
 ## Installation
 
@@ -125,7 +123,56 @@ pnpm exec playwright-mcp install-browser chromium
 Start a new Codex session and run `mise run dev`. Ask Codex to open the
 local demo in Playwright at 320 and 375 px, then check the company details
 around 608 px and service cards around 864 px. The browser uses an isolated
-profile. Site builds and CI checks do not need pnpm or a browser.
+profile. The Hugo build and site checks do not need pnpm or a browser.
+
+### Publishing tools for maintainers
+
+Theme users can skip these tools. To work on the demo publishing action,
+install Node.js 22.19.0 or later and the exact pnpm version specified by
+`packageManager` in the [action manifest](.github/actions/publish-worker/package.json).
+Both tasks check the active pnpm version before installing dependencies.
+
+- Run `mise run worker-lock` after editing the action manifest. Review and
+  commit the updated lockfile alongside the manifest.
+- Run `mise run worker-check` to install the locked dependencies in a temporary
+  directory with install scripts disabled and print the Wrangler version.
+  CI runs this check separately without Cloudflare credentials.
+
+### Demo publishing action
+
+No workflow currently calls the [action](.github/actions/publish-worker/action.yml).
+It expects a numeric `artifact-id` from the same workflow run, plus the
+Cloudflare `account-id` and `api-token` for the target environment. The
+`url` output is set only for a pull request preview.
+
+1. Build and check the revision identified by `GITHUB_SHA`. For a push to
+   `main`, this is the pushed commit. For a `pull_request` check, it is
+   the test merge commit, which can differ from the PR head.
+2. After `mise run check`, the calling workflow must write that full SHA
+   as the only line of `exampleSite/public/version.txt`. The check rebuilds
+   the directory and does not create this file.
+3. Upload the contents of `exampleSite/public/` so the static files and
+   revision marker sit at the artifact root. The action downloads them
+   into `exampleSite/public/`. An example artifact contains:
+
+   ```text
+   index.html
+   version.txt
+   news/
+     index.html
+   ```
+
+4. Before granting access to credentials, the caller must verify that the
+   artifact ID came from the expected repository, workflow run, successful
+   build job and revision. A matching `version.txt` alone cannot prove
+   provenance because the artifact producer controls its contents.
+5. Use a trusted checkout for the entire `.github/actions/publish-worker/`
+   directory (action, manifest and lockfile) and the production
+   `wrangler.jsonc` at the repository root. Keep these out of the artifact.
+   Never expose deployment credentials to code from a pull request.
+
+The action does not support `workflow_run`. It downloads from the current
+run and compares the marker with the current event's `GITHUB_SHA`.
 
 ## License
 

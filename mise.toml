@@ -18,12 +18,27 @@ hugo version | grep -F '+extended'
 python3 tests/check.py
 """
 
+[tasks.worker-pnpm]
+hide = true
+dir = ".github/actions/publish-worker"
+run = """
+set -eu
+expected=$(node -p "require('./package.json').packageManager")
+actual=$(pnpm --version)
+if [ "pnpm@$actual" != "$expected" ]; then
+  echo "Expected $expected, got pnpm@$actual. Check .github/actions/publish-worker/package.json." >&2
+  exit 1
+fi
+"""
+
 [tasks.worker-lock]
+depends = ["worker-pnpm"]
 description = "Refresh the deployment tool lockfile after editing its package.json"
 dir = ".github/actions/publish-worker"
 run = "pnpm install --lockfile-only --ignore-scripts"
 
 [tasks.worker-check]
+depends = ["worker-pnpm"]
 description = "Verify the locked Wrangler install without deploying"
 run = """
 set -eu
