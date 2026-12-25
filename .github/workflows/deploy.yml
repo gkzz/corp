@@ -20,7 +20,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     outputs:
-      preview_id: ${{ steps.preview-assets.outputs.artifact-id }}
       production_id: ${{ steps.production-assets.outputs.artifact-id }}
     steps:
       - name: Check out repository
@@ -39,7 +38,9 @@ jobs:
         run: mise run check
 
       - name: Record the site revision
-        run: echo "$GITHUB_SHA" > exampleSite/public/version.txt
+        env:
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "$REVISION" > exampleSite/public/version.txt
 
       - name: Validate the Worker without publishing
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
@@ -66,37 +67,13 @@ jobs:
           github.repository == 'gkzz/corp' &&
           github.event.pull_request.head.repo.full_name == github.repository &&
           github.event.pull_request.user.login != 'dependabot[bot]'
-        id: preview-assets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: preview-assets
+          overwrite: true
           path: exampleSite/public/
           if-no-files-found: error
           retention-days: 1
-
-  preview:
-    needs: check
-    if: needs.check.outputs.preview_id != ''
-    runs-on: ubuntu-latest
-    environment:
-      name: staging
-      url: ${{ steps.publish.outputs.url }}
-    steps:
-      - name: Check out the publishing action from the PR base
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
-          sparse-checkout: /.github/actions/publish-worker/action.yml
-          sparse-checkout-cone-mode: false
-
-      - name: Publish checked assets
-        id: publish
-        uses: ./.github/actions/publish-worker
-        with:
-          artifact-id: ${{ needs.check.outputs.preview_id }}
-          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'gkzz/corp'

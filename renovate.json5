@@ -4,7 +4,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/deploy\\.yml$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/(deploy|preview)\\.yml$/"],
       "matchStrings": ["WRANGLER_VERSION: \"(?<currentValue>[0-9.]+)\""],
       "datasourceTemplate": "npm",
       "depNameTemplate": "wrangler"

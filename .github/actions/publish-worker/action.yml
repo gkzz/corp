@@ -30,30 +30,43 @@ runs:
       with:
         artifact-ids: ${{ inputs.artifact-id }}
         merge-multiple: true
-        path: ${{ github.event_name == 'pull_request' && 'exampleSite/public' || '.' }}
+        github-token: ${{ github.event_name == 'workflow_run' && github.token || '' }}
+        run-id: ${{ github.event.workflow_run.id || github.run_id }}
+        path: ${{ github.event_name == 'workflow_run' && 'exampleSite/public' || '.' }}
 
     - name: Verify revision
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+        REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
       run: |
-        grep -Fxq "$GITHUB_SHA" exampleSite/public/version.txt
+        echo "$REVISION" | cmp - exampleSite/public/version.txt
         if [[ "$GITHUB_EVENT_NAME" == push ]]; then
           head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
           if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
             echo "::error::main now points to $head_sha. Refusing to deploy $GITHUB_SHA."
             exit 1
           fi
+        elif [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
+            jq -e --arg sha "$REVISION" --arg repo "$GITHUB_REPOSITORY" '
+              .state == "open" and .head.sha == $sha and
+              .head.repo.full_name == $repo and .user.login != "dependabot[bot]"
+            ' > /dev/null || {
+              echo "::error::Cannot confirm an eligible, current PR for $REVISION."
+              exit 1
+            }
         fi
 
     - name: Publish Worker Preview
-      if: github.event_name == 'pull_request'
+      if: github.event_name == 'workflow_run' && github.ref == 'refs/heads/main'
       id: preview
       shell: bash
       env:
         CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
-        PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+        PREVIEW_NAME: pr-${{ github.event.workflow_run.pull_requests[0].number }}
       run: |
         cat > wrangler.json <<'JSON'
         {

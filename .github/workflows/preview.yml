@@ -1,0 +1,59 @@
+name: Preview
+
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+env:
+  WRANGLER_VERSION: "4.177.0"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  preview:
+    if: >-
+      github.repository == 'gkzz/corp' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/deploy.yml' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0].number &&
+      github.event.workflow_run.actor.login != 'dependabot[bot]'
+    concurrency:
+      group: preview-${{ github.event.workflow_run.pull_requests[0].number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - name: Select the artifact from the successful run
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=preview-assets" |
+            jq -er 'select(.total_count == 1 and (.artifacts[0].expired == false)) |
+              "id=\(.artifacts[0].id)"' >> "$GITHUB_OUTPUT"
+
+      - name: Check out the publishing action from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: /.github/actions/publish-worker/action.yml
+          sparse-checkout-cone-mode: false
+
+      - name: Publish checked assets
+        id: publish
+        uses: ./.github/actions/publish-worker
+        with:
+          artifact-id: ${{ steps.assets.outputs.id }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

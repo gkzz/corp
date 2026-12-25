@@ -126,18 +126,20 @@ Wrangler and checks the revision of the downloaded site before publishing.
 
 ### Pull request previews
 
-For same-repository PRs except Dependabot PRs, a separate job publishes
-the checked static files to a [Worker Preview](https://developers.cloudflare.com/workers/previews/)
-named `pr-<number>`. Open the staging deployment link or the Actions job
+After Deploy succeeds for a same-repository PR, the
+[Preview workflow](.github/workflows/preview.yml) on `main` publishes the
+static files to a public [Worker Preview](https://developers.cloudflare.com/workers/previews/)
+named `pr-<number>`. It skips Dependabot PRs. Open the staging deployment link or the Actions job
 summary. New commits update the same public URL. The canonical URL still
 points to production.
 
 Set `CLOUDFLARE_ACCOUNT_ID` and a dedicated `CLOUDFLARE_API_TOKEN` in the
 `staging` GitHub environment. Enable a workers.dev subdomain on the account.
-The preview job uses no production routes. It runs the publishing action
-from the PR base commit, so changes to the action take effect after merge.
-Only allow trusted contributors to change workflows. The staging token
-can write to other Workers in the same account.
+Restrict `staging` to the `main` branch. Keep the token in the environment
+because it can write to other Workers in the same account.
+Preview runs the publishing action from `main`. It downloads static files
+from the triggering run and checks that the PR is open and its head SHA
+matches the run and the artifact. It uses no production routes.
 
 Closing a PR does not remove its preview. To remove it manually, run
 `wrangler preview delete --name pr-<number>` for the `corp` Worker.
