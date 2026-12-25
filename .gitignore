@@ -5,3 +5,4 @@
 /exampleSite/resources/
 /exampleSite/public/
 /.playwright-mcp/
+/node_modules/

@@ -101,12 +101,13 @@ then verifies pages, internal links, CSS and subpath URLs.
 
 For a trusted checkout, [Codex](https://developers.openai.com/codex/mcp/)
 loads [Playwright MCP](https://github.com/microsoft/playwright-mcp) from
-[.codex/config.toml](.codex/config.toml). Install pnpm and make it available
+[.codex/config.toml](.codex/config.toml). Make pnpm available
 on the Codex PATH. Install the matching Chromium build once and repeat
 after updating the MCP version.
 
 ```sh
-pnpm dlx @playwright/mcp@0.0.88 install-browser chromium
+pnpm install --frozen-lockfile
+pnpm exec playwright-mcp install-browser chromium
 ```
 
 Start a new Codex session and run `mise run dev`. Ask Codex to open the
