@@ -11,6 +11,7 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links = []
+        self.ctas = []
         self.styles = []
         self.skip_text = None
         self.nav_label = None
@@ -29,6 +30,8 @@ class Links(HTMLParser):
             self.in_skip = attrs.get("href") == "#main"
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
+            if "cta" in attrs.get("class", "").split():
+                self.ctas.append(attrs["href"])
         if tag == "link" and attrs.get("rel") == "stylesheet":
             self.styles.append(attrs["href"])
 
@@ -48,7 +51,7 @@ def resolve_inside(root, relative):
     return path
 
 
-def check(root, base, expected, *, labels, allow_extra=False):
+def check(root, base, expected, *, labels, contact=None, allow_extra=False):
     root = root.resolve()
     base_url = urlsplit(base)
     pages = {str(p.relative_to(root)) for p in root.rglob("*.html")}
@@ -62,6 +65,8 @@ def check(root, base, expected, *, labels, allow_extra=False):
         parser.feed(html)
         if name == "index.html" and parser.canonical != base:
             raise SystemExit(f"Unexpected home URL: {parser.canonical}")
+        if [urljoin(base + name, href) for href in parser.ctas] != ([base + contact] if contact else []):
+            raise SystemExit(f"{name}: unexpected contact links: {parser.ctas}")
         if (parser.skip_text, parser.nav_label) != labels:
             raise SystemExit(f"{name}: unexpected skip link or navigation label")
         if not parser.styles:
@@ -83,7 +88,7 @@ demo = {"index.html"} | {
     f"{p}/index.html" for p in ("about", "services", "news", "news/preview", "contact", "privacy")
 }
 check(Path("exampleSite/public"), "https://corp.gkzz.dev/", demo,
-      labels=("本文へ", "メイン"), allow_extra=True)
+      labels=("本文へ", "メイン"), contact="contact/", allow_extra=True)
 
 with TemporaryDirectory() as temp:
     site = Path(temp)
@@ -101,7 +106,7 @@ title = "Acme"
 path = "github.com/gkzz/corp"
 """)
     (site / "content").mkdir()
-    (site / "content/post.md").write_text('+++\ntitle = "Post"\ntags = ["test"]\n+++\n')
+    (site / "content/post.md").write_text('+++\ntitle = "Post"\nweight = 1\ntags = ["test"]\n+++\n')
     run(["hugo", "--panicOnWarning"], cwd=site, check=True)
     output = site / "public"
     check(output, base, {"index.html", "post/index.html", "categories/index.html",

@@ -5,3 +5,5 @@
 /exampleSite/resources/
 /exampleSite/public/
 /.wrangler/
+/.playwright-mcp/
+/node_modules/

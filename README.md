@@ -1,6 +1,25 @@
 # Corp
 
-A minimal Hugo theme for corporate websites.
+A minimal Hugo theme for small businesses without dedicated IT staff.
+
+## Design Philosophy
+
+The website is a digital business card. Customers can find the address,
+regular hours, services and contact details in one place. Business owners
+use their usual social accounts for promotions, temporary closures and
+recent work. They can post updates without learning Git, Hugo or TOML.
+
+- Keep business details and links in TOML, descriptions in Markdown and
+  images in the site. Share the same templates and CSS across clients.
+- Link to social profiles, maps and booking services. Avoid embedded feeds
+  and forms that require collecting customer data.
+- Start with a small screen and keep navigation visible. Use system fonts
+  and local CSS without JavaScript, CSS frameworks or Node.js dependencies.
+- Serve static files over HTTPS on a custom domain. No CMS or database
+  is required.
+
+These principles guide development. The [configuration](#configuration)
+section lists the settings supported today.
 
 ## Demo
 
@@ -34,14 +53,13 @@ matter to `content/_index.md`.
 label = "Acme"
 headline = ["Better tools", "for small teams"]
 servicesPage = "/services"
-newsPage = "/news"
 aboutPage = "/about"
 +++
 ```
 
-All three page references are optional. Set a positive `weight` on pages
-to include them in the navigation. See [sample content](exampleSite/content/)
-for service cards, link labels and news posts.
+Page references are optional. Set a positive `weight` on a page to include
+it in the navigation. Only the page selected by `params.contactPage` gets
+button styling, regardless of its position.
 
 Set `params.contactPage` and `params.privacyPage` to enable contact and footer
 links. On a page with `contact = true`, the theme shows `params.email` or
@@ -50,6 +68,19 @@ the page's `notice` when no address is set.
 The skip link and navigation label are available in English and Japanese.
 To add or override translations, define `skipToContent` and `mainNavigation`
 in your site’s `i18n/<language>.toml` (see [English](i18n/en.toml)).
+
+### Optional news
+
+Add `newsPage = "/news"` to the home page front matter only if someone
+will maintain the news section. When adapting the [sample content](exampleSite/content/),
+choose how much to keep.
+
+- Remove `newsPage` from `content/_index.md` to hide the home page section.
+- To keep a public archive without a navigation link, also remove
+  `weight` from `content/news/_index.md`. Existing URLs still work.
+- To stop publishing news entirely, remove `newsPage` and move
+  `content/news/` outside the site. Publish a clean build so previously
+  generated pages are removed.
 
 ## Development
 
@@ -66,6 +97,24 @@ mise run check
 The demo's `go.mod` points to the repository root. Each build replaces
 `exampleSite/public/`. The check builds the demo and a temporary consumer,
 then verifies pages, internal links, CSS and subpath URLs.
+
+### Optional browser checks with Codex
+
+For a trusted checkout, [Codex](https://developers.openai.com/codex/mcp/)
+loads [Playwright MCP](https://github.com/microsoft/playwright-mcp) from
+[.codex/config.toml](.codex/config.toml). Playwright MCP requires Node.js
+20 or later. Make both `node` and `pnpm` available on the Codex PATH.
+Install the matching Chromium build once and repeat after updating MCP.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright-mcp install-browser chromium
+```
+
+Start a new Codex session and run `mise run dev`. Ask Codex to open the
+local demo in Playwright at 320 and 375 px, then check the company details
+around 608 px and service cards around 864 px. The browser uses an isolated
+profile. Site builds and CI checks do not need pnpm or a browser.
 
 ## Demo deployment
 
