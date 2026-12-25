@@ -28,7 +28,7 @@
   </header>
   <main id="main">{{ block "main" . }}{{ end }}</main>
   <footer><div class="wrap">
-    <span>© {{ now.Year }} {{ site.Title }}{{ with site.Params.footerNote }}　{{ . }}{{ end }}</span>
+    <span>© {{ now.Year }} {{ site.Title }}{{ with site.Params.footerNote }}&emsp;{{ . }}{{ end }}</span>
     {{ with site.Params.privacyPage }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
   </div></footer>
 </body>
