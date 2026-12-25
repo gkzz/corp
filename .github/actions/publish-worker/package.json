@@ -1,0 +1,8 @@
+{
+  "name": "corp-publish-worker",
+  "private": true,
+  "packageManager": "pnpm@12.24.0",
+  "dependencies": {
+    "wrangler": "4.177.0"
+  }
+}

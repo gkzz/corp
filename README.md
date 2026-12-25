@@ -34,6 +34,10 @@ section lists the settings supported today.
 Run `mise run dev` after [setup](#development) and open the Japanese
 [example site](exampleSite/) at <http://localhost:1313/corp/>.
 The preview notice and `noindex` setting apply only to the demo.
+CI checks the demo locally on the runner. The [publishing action](.github/actions/publish-worker/)
+is intended only for the demo and is not currently wired into CI.
+It expects the contents of `exampleSite/public/` as its artifact. Production
+deployment requires a separate `wrangler.jsonc` from a trusted checkout.
 
 ## Installation
 
