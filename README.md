@@ -46,6 +46,10 @@ Set `params.contactPage` and `params.privacyPage` to enable contact and footer
 links. On a page with `contact = true`, the theme shows `params.email` or
 the page's `notice` when no address is set.
 
+The skip link and navigation label are available in English and Japanese.
+To add or override translations, define `skipToContent` and `mainNavigation`
+in your site’s `i18n/<language>.toml` (see [English](i18n/en.toml)).
+
 ## Development
 
 Install [mise](https://mise.jdx.dev/) and Python 3.9+.

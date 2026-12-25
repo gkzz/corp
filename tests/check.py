@@ -12,13 +12,28 @@ class Links(HTMLParser):
         super().__init__()
         self.links = []
         self.styles = []
+        self.skip_text = None
+        self.nav_label = None
+        self.in_skip = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "nav":
+            self.nav_label = attrs.get("aria-label")
+        if tag == "a":
+            self.in_skip = attrs.get("href") == "#main"
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
         if tag == "link" and attrs.get("rel") == "stylesheet":
             self.styles.append(attrs["href"])
+
+    def handle_data(self, data):
+        if self.in_skip:
+            self.skip_text = data.strip()
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.in_skip = False
 
 
 def resolve_inside(root, relative):
@@ -28,7 +43,7 @@ def resolve_inside(root, relative):
     return path
 
 
-def check(root, base, expected, *, allow_extra=False):
+def check(root, base, expected, *, labels, allow_extra=False):
     root = root.resolve()
     base_url = urlsplit(base)
     pages = {str(p.relative_to(root)) for p in root.rglob("*.html")}
@@ -40,6 +55,8 @@ def check(root, base, expected, *, allow_extra=False):
         html = resolve_inside(root, name).read_text()
         parser = Links()
         parser.feed(html)
+        if (parser.skip_text, parser.nav_label) != labels:
+            raise SystemExit(f"{name}: unexpected skip link or navigation label")
         if not parser.styles:
             raise SystemExit(f"{name}: missing stylesheet")
         for href in parser.links + parser.styles:
@@ -58,7 +75,8 @@ def check(root, base, expected, *, allow_extra=False):
 demo = {"index.html"} | {
     f"{p}/index.html" for p in ("about", "services", "news", "news/preview", "contact", "privacy")
 }
-check(Path("exampleSite/public"), "http://localhost:1313/corp/", demo, allow_extra=True)
+check(Path("exampleSite/public"), "http://localhost:1313/corp/", demo,
+      labels=("本文へ", "メイン"), allow_extra=True)
 
 with TemporaryDirectory() as temp:
     site = Path(temp)
@@ -80,7 +98,8 @@ path = "github.com/gkzz/corp"
     run(["hugo", "--panicOnWarning"], cwd=site, check=True)
     output = site / "public"
     check(output, base, {"index.html", "post/index.html", "categories/index.html",
-                         "tags/index.html", "tags/test/index.html"})
+                         "tags/index.html", "tags/test/index.html"},
+          labels=("Skip to main content", "Main"))
     if "<h1>Acme</h1>" not in (output / "index.html").read_text():
         raise SystemExit("Missing site title fallback")
     for page in output.rglob("*.html"):

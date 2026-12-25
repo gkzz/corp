@@ -12,7 +12,7 @@
   {{ end }}
 </head>
 <body>
-  <a href="#main" class="skip">本文へ</a>
+  <a href="#main" class="skip">{{ T "skipToContent" | default "Skip to main content" }}</a>
   <header class="wrap">
     <a class="brand" href="{{ site.Home.RelPermalink }}">
       <svg width="37" height="32" viewBox="0 0 37 32" aria-hidden="true">
@@ -20,7 +20,7 @@
         <circle fill="#ff693e" cx="32" cy="27" r="5"/>
       </svg>{{ site.Title }}
     </a>
-    <nav aria-label="メイン">
+    <nav aria-label="{{ T "mainNavigation" | default "Main" }}">
       {{ range where site.Pages "Weight" "gt" 0 }}
         <a href="{{ .RelPermalink }}" {{ if or (eq $ .) (.IsAncestor $) }}aria-current="true"{{ end }}>{{ .Title }}</a>
       {{ end }}
