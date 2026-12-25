@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="{{ site.Language.Lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,8 +28,8 @@
   </header>
   <main id="main">{{ block "main" . }}{{ end }}</main>
   <footer><div class="wrap">
-    <span>© {{ now.Year }} {{ site.Title }}{{ if site.Params.preview }}　試験公開中・掲載内容は仮のものです{{ end }}</span>
-    {{ with site.GetPage "/privacy" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+    <span>© {{ now.Year }} {{ site.Title }}{{ with site.Params.footerNote }}　{{ . }}{{ end }}</span>
+    {{ with site.Params.privacyPage }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
   </div></footer>
 </body>
 </html>

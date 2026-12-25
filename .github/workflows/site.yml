@@ -22,11 +22,24 @@ jobs:
       - name: Install mise tools
         uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
         with:
+          version: "2026.12.6"
           install: true
           cache: true
 
+      - name: Set up Go for Hugo Modules
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: "1.26.0"
+          cache: false
+
       - name: Build and check the site
         run: mise run check
+
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: exampleSite/public
 
   vee-diff:
     if: github.event_name == 'pull_request'
@@ -74,23 +87,6 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - name: Install mise tools
-        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
-        with:
-          install: true
-          cache: true
-
-      - name: Build the site
-        run: mise run build
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
-        with:
-          path: public
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

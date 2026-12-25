@@ -1,5 +1,6 @@
 +++
 title = "事業内容"
+linkText = "事業内容を見る"
 label = "Services"
 weight = 2
 [[offerings]]

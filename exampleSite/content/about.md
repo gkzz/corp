@@ -1,5 +1,7 @@
 +++
 title = "会社紹介"
+linkText = "私たちについて"
+showSiteTitle = true
 label = "About"
 weight = 1
 summary = "開発する人と、使う人。両方の声を聞くことから始めます。"

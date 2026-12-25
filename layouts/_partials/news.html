@@ -1,9 +1,9 @@
 <div class="posts">
   {{ range . }}
   <a href="{{ .RelPermalink }}">
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    {{ with .Date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2006.01.02" }}</time>{{ end }}
     <span>{{ .Title }}</span>
     <b aria-hidden="true">↗</b>
   </a>
-  {{ else }}<p>現在、お知らせはありません。</p>{{ end }}
+  {{ end }}
 </div>

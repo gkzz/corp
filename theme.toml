@@ -1,0 +1,8 @@
+name = "Corp"
+description = "A minimal Hugo theme for corporate websites."
+homepage = "https://github.com/gkzz/corp"
+demosite = "https://gkzz.github.io/corp/"
+
+[author]
+name = "gkzz"
+homepage = "https://github.com/gkzz"

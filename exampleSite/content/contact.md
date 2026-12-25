@@ -1,5 +1,7 @@
 +++
 title = "お問い合わせ"
+contact = true
+notice = "現在、窓口の開設準備中です。メールでの受付はまだ開始していません。"
 label = "Contact"
 weight = 4
 +++

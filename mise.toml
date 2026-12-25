@@ -2,16 +2,17 @@
 hugo-extended = "0.165.0"
 
 [tasks.build]
-run = "hugo --minify --panicOnWarning"
+run = """
+rm -rf exampleSite/public
+hugo --source exampleSite --minify --panicOnWarning
+"""
 
 [tasks.dev]
-run = "hugo server --disableFastRender"
+run = "hugo server --source exampleSite --disableFastRender"
 
 [tasks.check]
 depends = ["build"]
 run = """
 hugo version | grep -F '+extended'
-for page in index about/index services/index news/index contact/index privacy/index; do
-  test -s "public/$page.html" || exit 1
-done
+python3 tests/check.py
 """
