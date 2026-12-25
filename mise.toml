@@ -1,5 +1,6 @@
 [tools]
 hugo-extended = "0.165.0"
+go = "1.26.0"
 
 [tasks.build]
 run = """

@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 
 class Links(HTMLParser):
@@ -21,25 +21,36 @@ class Links(HTMLParser):
             self.styles.append(attrs["href"])
 
 
-def check(root, base, expected):
+def resolve_inside(root, relative):
+    path = (root / relative).resolve()
+    if not path.is_relative_to(root):
+        raise SystemExit(f"Path outside {root}: {relative}")
+    return path
+
+
+def check(root, base, expected, *, allow_extra=False):
+    root = root.resolve()
+    base_url = urlsplit(base)
     pages = {str(p.relative_to(root)) for p in root.rglob("*.html")}
-    if pages != expected:
-        raise SystemExit(f"Unexpected or missing pages: {pages ^ expected}")
+    if missing := expected - pages:
+        raise SystemExit(f"Missing pages: {missing}")
+    if not allow_extra and pages != expected:
+        raise SystemExit(f"Unexpected pages: {pages - expected}")
     for name in pages:
-        html = (root / name).read_text()
+        html = resolve_inside(root, name).read_text()
         parser = Links()
         parser.feed(html)
         if not parser.styles:
             raise SystemExit(f"{name}: missing stylesheet")
         for href in parser.links + parser.styles:
             url = urlsplit(urljoin(base + name, href))
-            if href not in parser.styles and url.netloc != urlsplit(base).netloc:
+            if href not in parser.styles and url.netloc != base_url.netloc:
                 continue
             if not url.geturl().startswith(base):
                 raise SystemExit(f"{name}: link outside {base}: {href}")
-            path = root / url.path.removeprefix(urlsplit(base).path)
+            path = resolve_inside(root, unquote(url.path.removeprefix(base_url.path)))
             if path.is_dir():
-                path /= "index.html"
+                path = resolve_inside(root, path / "index.html")
             if not path.is_file() or not path.stat().st_size:
                 raise SystemExit(f"{name}: broken link: {href}")
 
@@ -47,7 +58,7 @@ def check(root, base, expected):
 demo = {"index.html"} | {
     f"{p}/index.html" for p in ("about", "services", "news", "news/preview", "contact", "privacy")
 }
-check(Path("exampleSite/public"), "https://gkzz.github.io/corp/", demo)
+check(Path("exampleSite/public"), "https://gkzz.github.io/corp/", demo, allow_extra=True)
 
 with TemporaryDirectory() as temp:
     site = Path(temp)

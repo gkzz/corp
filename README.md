@@ -48,7 +48,8 @@ the page's `notice` when no address is set.
 
 ## Development
 
-Install [mise](https://mise.jdx.dev/), Go and Python 3.9+.
+Install [mise](https://mise.jdx.dev/) and Python 3.9+.
+Mise manages the pinned versions of Hugo Extended and Go.
 
 ```sh
 mise install
