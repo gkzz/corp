@@ -97,6 +97,23 @@ The demo's `go.mod` points to the repository root. Each build replaces
 `exampleSite/public/`. The check builds the demo and a temporary consumer,
 then verifies pages, internal links, CSS and subpath URLs.
 
+### Optional browser checks with Codex
+
+For a trusted checkout, [Codex](https://developers.openai.com/codex/mcp/)
+loads [Playwright MCP](https://github.com/microsoft/playwright-mcp) from
+[.codex/config.toml](.codex/config.toml). Install pnpm and make it available
+on the Codex PATH. Install the matching Chromium build once and repeat
+after updating the MCP version.
+
+```sh
+pnpm dlx @playwright/mcp@0.0.88 install-browser chromium
+```
+
+Start a new Codex session and run `mise run dev`. Ask Codex to open the
+local demo in Playwright at 320 and 375 px, then check the company details
+around 608 px and service cards around 864 px. The browser uses an isolated
+profile. Site builds and CI checks do not need pnpm or a browser.
+
 ## License
 
 [MIT](LICENSE)
