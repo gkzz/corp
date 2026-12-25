@@ -141,13 +141,13 @@ Both tasks check the active pnpm version before installing dependencies.
 ### Demo publishing action
 
 This repository maintains the [action](.github/actions/publish-worker/action.yml)
-and checks Wrangler without credentials. A separate private repository owns
+and checks Wrangler without credentials. A separate repository owns
 the calling workflows, staging and production configuration, and secrets.
-It expects a numeric `artifact-id` from the same workflow run, plus the
+The action expects a numeric `artifact-id` from the same workflow run, plus the
 Cloudflare `account-id` and `api-token` for the target environment. The
 `url` output is set only for a pull request preview.
 
-1. Build and check the demo at the theme revision pinned by the private
+1. Build and check the demo at the theme revision pinned by the
    caller. Record that pin alongside the build so it can be verified.
    The marker below identifies the **caller's** `GITHUB_SHA`. For a push to
    `main`, this is the pushed commit. For a `pull_request` check, it is
@@ -174,7 +174,7 @@ Cloudflare `account-id` and `api-token` for the target environment. The
    SHA and place the entire action directory at `.github/actions/publish-worker/`
    in the workspace. Invoke it with `uses: ./.github/actions/publish-worker`.
    Supply `wrangler.staging.jsonc` for PR previews or `wrangler.jsonc` for
-   pushes to main at the workspace root from a trusted private revision.
+   pushes to main at the workspace root from a trusted revision.
    Both configs must point to `./exampleSite/public`. Keep the action and
    config out of the artifact. Never load executable code or configuration
    from a PR in the job that receives credentials.
