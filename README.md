@@ -61,3 +61,7 @@ The demo's `go.mod` points to the repository root. Each build replaces
 `exampleSite/public/`. The check builds the demo and a temporary consumer,
 then verifies pages, internal links, CSS and subpath URLs. On pushes to
 `main`, GitHub Pages deploys the checked demo artifact.
+
+## License
+
+[MIT](LICENSE)
