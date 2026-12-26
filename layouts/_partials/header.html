@@ -1,9 +1,14 @@
 <header class="wrap">
   <a class="brand" href="{{ site.Home.RelPermalink }}">
+    {{ if eq site.Params.design "grove" }}
+    <svg width="38" height="42" viewBox="0 0 38 42" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M19 39V5M19 5Q-10 32 19 34Q48 32 19 5ZM19 28l10-10M19 22l-7-7M19 31l-10-9"/>
+    </svg>
+    {{ else }}
     <svg width="37" height="32" viewBox="0 0 37 32" aria-hidden="true">
       <path fill="currentColor" d="M0 32 15 0h9L9 32zm13 0L28 0h9L22 32z"/>
       <circle fill="#ff693e" cx="32" cy="27" r="5"/>
-    </svg>{{ site.Title }}
+    </svg>{{ end }}{{ site.Title }}
   </a>
   {{ $contact := false }}
   {{ with site.Params.contactPage }}{{ $contact = site.GetPage . }}{{ end }}

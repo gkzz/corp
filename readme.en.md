@@ -41,6 +41,19 @@ The demo uses sample company details. If you reuse its [settings](exampleSite/hu
 CI builds and checks the demo without publishing it. The
 [publishing action](#demo-publishing-action) is reserved for this demo.
 
+### Professional services demo
+
+Run `mise run dev:professional` and open the [fictional administrative scrivener's office](examples/demo-1/) at <http://localhost:1313/demo-1/>.
+Hugo converts the AI-generated office image to 640px and 1280px WebP files. The site serves them locally by default.
+
+To serve the images from Cloudflare R2, set the public image URL when building the demo.
+
+```bash
+HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build:professional
+```
+
+The build does not upload images. Before publishing, copy the WebP files from `examples/demo-1/public/img/` to `img/corp/demo-1/` in R2, keeping their filenames. Run `mise run build:professional` to restore local image URLs.
+
 ## Installation
 
 Use Hugo Extended and Go. In your Hugo site, run `hugo mod init example.org/site`
@@ -131,7 +144,7 @@ mise run test
 
 [mise.toml](mise.toml) pins Hugo Extended and Go. `mise run build` verifies
 Hugo Extended and builds the demo in `exampleSite/public/` with warnings
-treated as errors. `mise run test` prepares the demo and the independent
+treated as errors. `mise run test` prepares both demos and the independent
 English Hugo Modules [consumer](tests/fixtures/consumer/), installs the pinned
 test dependencies when needed, and runs all test suites. The development and
 build commands do not require Node.js, pnpm, Docker or a browser. Tests require

@@ -345,3 +345,56 @@ footer a:hover {
   .posts a { grid-template-columns: auto 1fr auto; gap: 3vw; }
   .posts time { grid-column: auto; }
 }
+
+/* Optional photographic hero */
+.photo-hero {
+  background: var(--color-background);
+  display: grid;
+}
+
+.hero-photo {
+  width: 94%;
+  height: auto;
+  justify-self: end;
+  border-radius: 5rem 0 0 0;
+  object-fit: cover;
+}
+
+.photo-hero .wrap {
+  grid-row: 1;
+  padding-block: 2rem 2.5rem;
+}
+
+.photo-hero h1 {
+  line-height: 1.55;
+  font-size: clamp(1.75rem, 7.6vw, 3rem);
+}
+
+.photo-hero p { width: auto; line-height: 2; }
+
+/* FAQ */
+.faq { display: grid; gap: 2rem; }
+.faq h2 { margin: 0; }
+.faq details { border-top: 1px solid var(--color-border); }
+.faq details:last-child { border-bottom: 1px solid var(--color-border); }
+.faq summary { cursor: pointer; padding: 1.25rem 0; font-weight: 600; }
+.faq summary::marker { color: var(--color-primary); }
+.faq p { margin-top: 0; }
+
+@media (min-width: 54rem) {
+  .photo-hero { grid-template-columns: 47% 53%; padding-block: 2rem 5rem; }
+  .photo-hero .wrap {
+    width: auto;
+    margin-inline: max(7vw, 47vw - 34rem) min(4vw, 3.25rem);
+  }
+  .photo-hero h1 { font-size: clamp(2rem, 3.7vw, 3.7rem); }
+  .hero-photo {
+    grid-area: 1 / 2;
+    width: 100%;
+    height: 100%;
+    min-height: 28rem;
+    max-height: 40rem;
+    border-radius: 10rem 0 0 0;
+  }
+  .faq { grid-template-columns: 1fr 1.65fr; }
+}

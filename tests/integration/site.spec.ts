@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { localFile, openPage, pageURL, sitePages, sites } from '../site'
+import { localFile, openPage, pageURL, professional, sitePages, sites } from '../site'
 
 async function countNoindexTags(page: Page) {
   const contents = await page.locator('meta[name="robots" i]').evaluateAll(tags =>
@@ -92,3 +92,16 @@ for (const site of sites) {
     }
   })
 }
+
+test('The professional demo serves both hero sizes locally', async ({ page }) => {
+  await openPage(page, professional, '')
+  const photo = page.locator('img.hero-photo')
+  await expect(photo).toHaveAttribute('alt', /\S/)
+  const candidates = await photo.evaluate((image: HTMLImageElement) => image.srcset.split(','))
+  expect(candidates).toHaveLength(2)
+  for (const [index, candidate] of candidates.entries()) {
+    const [path, width] = candidate.trim().split(/\s+/)
+    expect(width).toBe(['640w', '1280w'][index])
+    localFile(professional, new URL(path, professional.baseURL))
+  }
+})

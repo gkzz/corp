@@ -7,7 +7,11 @@
   <meta name="description" content="{{ .Description | default (.Summary | plainify) | default site.Params.description }}">
   {{ if site.Params.preview }}<meta name="robots" content="noindex">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
-  {{ with resources.Get "site.css" | minify | fingerprint }}
+  {{ $style := resources.Get "site.css" }}
+  {{ if eq site.Params.design "grove" }}
+    {{ $style = slice $style (resources.Get "grove.css") | resources.Concat "grove-site.css" }}
+  {{ end }}
+  {{ with $style | minify | fingerprint }}
     <link rel="stylesheet" href="{{ .RelPermalink }}">
   {{ end }}
 </head>
