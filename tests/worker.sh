@@ -13,8 +13,8 @@ cd "$work/site"
 export GITHUB_WORKSPACE="$PWD" GITHUB_ACTION_PATH="$action" GITHUB_OUTPUT="$PWD/output" GITHUB_STEP_SUMMARY="$PWD/summary"
 export GITHUB_REPOSITORY=example/site GITHUB_EVENT_NAME=pull_request GITHUB_SHA=merge1
 export PR_NUMBER=17 PR_HEAD_SHA=head1 PREVIEW_NAME=pr-17
-mkdir -p exampleSite/public
-printf '%s\n' "$GITHUB_SHA" > exampleSite/public/version.txt
+mkdir -p examples/demo-1/public
+printf '%s\n' "$GITHUB_SHA" > examples/demo-1/public/version.txt
 
 cat > gh <<'MOCK'
 #!/usr/bin/env bash
@@ -101,22 +101,22 @@ API_STATUS=1 reject 'API error despite valid JSON' "${verify[@]}"
     reject "$change" bash "$action/prepare.sh"
   done
   merge=0123456789abcdef0123456789abcdef01234567
-  printf '%s\n' "$merge" > exampleSite/public/version.txt
+  printf '%s\n' "$merge" > examples/demo-1/public/version.txt
   PR_JSON=$(jq --arg sha "$merge" '.merge_commit_sha=$sha' <<< "$PR_JSON")
   "${verify[@]}"
   PR_HEAD_SHA=old reject 'stale source run head' "${verify[@]}"
-  printf '%040d\n' 0 > exampleSite/public/version.txt
+  printf '%040d\n' 0 > examples/demo-1/public/version.txt
   reject 'stale source run merge' "${verify[@]}"
-  printf '%s\nextra\n' "$merge" > exampleSite/public/version.txt
+  printf '%s\nextra\n' "$merge" > examples/demo-1/public/version.txt
   reject 'multiline marker' "${verify[@]}"
 )
-printf '%s\n' "$GITHUB_SHA" > exampleSite/public/version.txt
+printf '%s\n' "$GITHUB_SHA" > examples/demo-1/public/version.txt
 export GITHUB_EVENT_NAME=push MAIN_SHA="$GITHUB_SHA"
 "${verify[@]}"
 echo 'Accepted: current main'
 MAIN_SHA=new reject 'stale main' "${verify[@]}"
 API_STATUS=1 reject 'main API error' "${verify[@]}"
-echo wrong > exampleSite/public/version.txt
+echo wrong > examples/demo-1/public/version.txt
 reject 'wrong artifact revision' "${verify[@]}"
 
 accept_preview() {

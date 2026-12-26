@@ -7,7 +7,7 @@ It provides shared layouts, styles and translations. [Import Corp as a Hugo
 module](#installation) in your own site and keep your business details,
 content and images there.
 
-The [example site](exampleSite/) uses sample data to show the theme
+The [example site](examples/demo-1/) uses sample data to show the theme
 and test changes. To publish your business website, build and deploy your
 own Hugo project. You choose the hosting provider and configure the domain
 and deployment credentials in that project.
@@ -36,23 +36,22 @@ section lists the settings supported today.
 ## Demo
 
 Run `mise install` and `mise run dev` from the [repository root](#development) and open the Japanese
-[example site](exampleSite/) at <http://localhost:1313/corp/>.
-The demo uses sample company details. If you reuse its [settings](exampleSite/hugo.toml), replace the sample content and `params.footerNote`, set your own `baseURL`, and remove `params.preview = true` to omit the `noindex` directive.
+[fictional administrative scrivener’s office](examples/demo-1/) at <http://localhost:1313/demo-1/>.
+The demo uses sample company details. If you reuse its [settings](examples/demo-1/hugo.toml), replace the sample content and `params.footerNote`, set your own `baseURL`, and remove `params.preview = true` to omit the `noindex` directive.
 CI builds and checks the demo without publishing it. The
 [publishing action](#demo-publishing-action) is reserved for this demo.
 
-### Professional services demo
+### Demo images
 
-Run `mise run dev:professional` and open the [fictional administrative scrivener's office](examples/demo-1/) at <http://localhost:1313/demo-1/>.
 Hugo converts the AI-generated office image to 640px and 1280px WebP files. The site serves them locally by default.
 
 To serve the images from Cloudflare R2, set the public image URL when building the demo.
 
 ```bash
-HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build:professional
+HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 ```
 
-The build does not upload images. Before publishing, copy the WebP files from `examples/demo-1/public/img/` to `img/corp/demo-1/` in R2, keeping their filenames. Run `mise run build:professional` to restore local image URLs.
+The build does not upload images. Before publishing, copy the WebP files from `examples/demo-1/public/img/` to `img/corp/demo-1/` in R2, keeping their filenames. Run `mise run build` to restore local image URLs.
 
 ## Installation
 
@@ -76,7 +75,7 @@ hugo mod get github.com/gkzz/corp
 hugo server
 ```
 
-The [demo module](exampleSite/go.mod) uses a local replacement to test this checkout. Leave that replacement out of your own project.
+The [demo module](examples/demo-1/go.mod) uses a local replacement to test this checkout. Leave that replacement out of your own project.
 
 ## Configuration
 
@@ -92,13 +91,13 @@ aboutPage = "/about"
 +++
 ```
 
-Page references are optional. The home page reads `offerings` from the [services page](exampleSite/content/services.md) and `summary` from the [about page](exampleSite/content/about.md).
+Page references are optional. The home page reads `offerings` from the [services page](examples/demo-1/content/services.md) and `summary` from the [about page](examples/demo-1/content/about.md).
 
 Set a positive `weight` on a page to include
 it in the navigation. Only the page selected by `params.contactPage` gets
 button styling, regardless of its position.
 
-For example, add this block to `hugo.toml` if your site has [contact](exampleSite/content/contact.md) and privacy pages.
+For example, add this block to `hugo.toml` if your site has [contact](examples/demo-1/content/contact.md) and privacy pages.
 If `hugo.toml` already has a `[params]` section, add or update the keys there
 instead of repeating the section header.
 
@@ -120,8 +119,8 @@ in your site’s `i18n/<language>.toml` (see [English](i18n/en.toml) and [Japane
 ### Optional news
 
 Add `newsPage = "/news"` to the home page front matter only if someone
-will maintain the news section. The home page lists the three most recent posts. When adapting the [sample content](exampleSite/content/),
-choose how much to keep.
+will maintain the news section. The home page lists the three most recent posts.
+The demo omits news. Add posts under `content/news/` to enable it.
 
 - Remove `newsPage` from `content/_index.md` to hide the home page section.
 - To keep a public archive without a navigation link, also remove
@@ -143,8 +142,8 @@ mise run test
 ```
 
 [mise.toml](mise.toml) pins Hugo Extended and Go. `mise run build` verifies
-Hugo Extended and builds the demo in `exampleSite/public/` with warnings
-treated as errors. `mise run test` prepares both demos and the independent
+Hugo Extended and builds the demo in `examples/demo-1/public/` with warnings
+treated as errors. `mise run test` prepares the demo and the independent
 English Hugo Modules [consumer](tests/fixtures/consumer/), installs the pinned
 test dependencies when needed, and runs all test suites. The development and
 build commands do not require Node.js, pnpm, Docker or a browser. Tests require
@@ -170,7 +169,7 @@ mise run test
 | --- | --- |
 | `mise run test:integration` | Generated page inventory, internal links, subpaths, CSS, translations, metadata, theme defaults and demo setting isolation |
 | `mise run test:e2e` | Skip links, keyboard focus, mobile navigation, horizontal overflow and the path from services to contact |
-| `mise run test:visual` | Demo screenshots at 375 and 1280 px, plus company at 608 px and services at 864 px |
+| `mise run test:visual` | Home and services pages at 375 and 1280 px |
 | `mise run test:visual:update` | Intentionally update changed visual baselines |
 | `mise run test` | Prepare both sites and run integration, E2E and visual tests |
 
@@ -195,8 +194,8 @@ run `mise run test:visual:update`, review each changed PNG in
 #### Adding another demo
 
 The theme owns shared layouts, styles and translations. Each demo owns
-its content, images and Hugo configuration. The current corporate demo
-lives in `exampleSite/`. To cover another industry with the same tests:
+its content, images and Hugo configuration. The current professional services demo
+lives in `examples/demo-1/`. To cover another industry with the same tests:
 
 1. Add its Hugo build to the hidden `test:prepare` task. In
    [tests/playwright.sh](tests/playwright.sh), mount any output outside `tests/`
@@ -257,15 +256,15 @@ Cloudflare `account-id` and `api-token` for the target environment. The
    merge commit SHA, which can differ from the PR head.
 2. Run `mise run build` with the deployment URL and verify the output.
    Then write the build workflow run’s full SHA followed by a single LF to
-   `exampleSite/public/version.txt`.
-3. Upload the contents of `exampleSite/public/` so the static files and
+   `examples/demo-1/public/version.txt`.
+3. Upload the contents of `examples/demo-1/public/` so the static files and
    revision marker sit at the artifact root. The action downloads them
-   into `exampleSite/public/`. An example artifact contains:
+   into `examples/demo-1/public/`. An example artifact contains:
 
    ```text
    index.html
    version.txt
-   news/
+   services/
      index.html
    ```
 
@@ -281,7 +280,7 @@ Cloudflare `account-id` and `api-token` for the target environment. The
    from a PR in the job that receives credentials.
 
 Use one Worker for both previews and production. In `wrangler.jsonc`, set
-the top-level `name`, `assets.directory` (`./exampleSite/public`), and
+the top-level `name`, `assets.directory` (`./examples/demo-1/public`), and
 `"previews": {}`. For each PR, `wrangler preview --name pr-<number>` updates
 that PR's preview. A push to `main` runs `wrangler deploy` for production.
 Keep credentials separate in the `staging` and `production` GitHub environments.

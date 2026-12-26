@@ -17,21 +17,21 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 ## デモ
 
-[開発手順](#開発手順)に沿って `mise run dev` を実行し、<http://localhost:1313/corp/> を開くと、[日本語のデモサイト](exampleSite/)を確認できます。掲載している会社情報はサンプルです。このリポジトリの CI はビルドと検証までを行います。
+[開発手順](#開発手順)に沿って `mise run dev` を実行し、<http://localhost:1313/demo-1/> を開くと、[架空の行政書士事務所のデモ](examples/demo-1/)を確認できます。掲載している事務所情報はサンプルです。このリポジトリの CI はビルドと検証までを行います。
 
-[デモの設定](exampleSite/hugo.toml)を流用する場合は、公開前に本文と `params.footerNote` を差し替え、`baseURL` を公開先に合わせてください。検索エンジンへの登録を許可する場合は、`noindex` を出力する `params.preview = true` も削除します。
+[デモの設定](examples/demo-1/hugo.toml)を流用する場合は、公開前に本文と `params.footerNote` を差し替え、`baseURL` を公開先に合わせてください。検索エンジンへの登録を許可する場合は、`noindex` を出力する `params.preview = true` も削除します。
 
-### 士業事務所のデモ
+### デモ画像の配信
 
-`mise run dev:professional` で[架空の行政書士事務所](examples/demo-1/)を起動し、<http://localhost:1313/demo-1/> を開きます。相談室の画像は生成AIで作成しました。Hugo が幅640pxと1280pxの WebP を生成し、通常はサイト内から読み込みます。
+相談室の画像は生成AIで作成しました。Hugo が幅640pxと1280pxの WebP を生成し、通常はサイト内から読み込みます。
 
 Cloudflare R2 から配信する場合は、次の例のように画像の公開先を指定します。
 
 ```bash
-HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build:professional
+HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 ```
 
-このコマンドは画像をアップロードしません。サイトの公開前に、`examples/demo-1/public/img/` の WebP を同じファイル名で R2 の `img/corp/demo-1/` に配置してください。ローカル配信に戻すには `mise run build:professional` を実行します。
+このコマンドは画像をアップロードしません。サイトの公開前に、`examples/demo-1/public/img/` の WebP を同じファイル名で R2 の `img/corp/demo-1/` に配置してください。ローカル配信に戻すには `mise run build` を実行します。
 
 ## 導入方法
 
@@ -62,7 +62,7 @@ hugo mod get github.com/gkzz/corp
 hugo server
 ```
 
-[デモの go.mod](exampleSite/go.mod) にある `replace` は、開発中のテーマをローカルで読み込むための設定です。自分のサイトには追加する必要はありません。
+[デモの go.mod](examples/demo-1/go.mod) にある `replace` は、開発中のテーマをローカルで読み込むための設定です。自分のサイトには追加する必要はありません。
 
 ## サイトの設定
 
@@ -77,11 +77,11 @@ aboutPage = "/about"
 +++
 ```
 
-ページの指定は任意です。トップページには[事業内容](exampleSite/content/services.md)の `offerings` と[会社紹介](exampleSite/content/about.md)の `summary` が表示されます。
+ページの指定は任意です。トップページには[取扱業務](examples/demo-1/content/services.md)の `offerings` と[事務所紹介](examples/demo-1/content/about.md)の `summary` が表示されます。
 
 ナビゲーションに載せるページには正の `weight` を設定します。並び順にかかわらず、`params.contactPage` に指定したページだけがナビゲーション内でボタンとして表示されます。
 
-[お問い合わせ](exampleSite/content/contact.md)とプライバシーポリシーのページを用意したら、`hugo.toml` にリンク先とメールアドレスを設定します。
+[ご相談](examples/demo-1/content/contact.md)とプライバシーポリシーのページを用意したら、`hugo.toml` にリンク先とメールアドレスを設定します。
 すでに `[params]` がある場合は、見出しを重ねず、既存のセクションで各項目を追加・更新してください。
 
 ```toml
@@ -97,7 +97,7 @@ email = "hello@example.org"
 
 ### お知らせ
 
-`content/_index.md` に `newsPage = "/news"` を追加すると、最新の3件がトップページに表示されます。[デモのコンテンツ](exampleSite/content/)を使う場合は、更新の予定に合わせて公開範囲を選べます。
+`content/_index.md` に `newsPage = "/news"` を追加すると、最新の3件がトップページに表示されます。デモにはお知らせがないため、利用する場合は `content/news/` に記事を用意します。
 
 - トップページから外すには、`newsPage` を削除します。
 - 過去記事の URL を残してナビゲーションからも外すには、さらに `content/news/_index.md` の `weight` を削除します。
@@ -115,9 +115,9 @@ mise run test
 ```
 
 - `mise install` で [mise.toml](mise.toml) に指定した Hugo Extended と Go を導入します。
-- `mise run dev` で [デモ](http://localhost:1313/corp/)をプレビューします。
-- `mise run build` は Hugo Extended を確認し、デモを `exampleSite/public/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
-- `mise run test` はテスト依存関係を自動で準備し、2種類のデモと[英語の検証用サイト](tests/fixtures/consumer/)をビルドして全テストを実行します。英語のサイトでは、Hugo Modules 経由でテーマを利用したときの既定値や、デモの設定が混入していないことを確認します。
+- `mise run dev` で [デモ](http://localhost:1313/demo-1/)をプレビューします。
+- `mise run build` は Hugo Extended を確認し、デモを `examples/demo-1/public/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
+- `mise run test` はテスト依存関係を自動で準備し、デモと[英語の検証用サイト](tests/fixtures/consumer/)をビルドして全テストを実行します。英語のサイトでは、Hugo Modules 経由でテーマを利用したときの既定値や、デモの設定が混入していないことを確認します。
 
 [Site ワークフロー](.github/workflows/site.yml)では、`main` 向けの PR に `build`、`integration`、`e2e`、`visual`、`worker`、`vee-diff` の6件を必須としています。3種類のテストはそれぞれ独立して実行します。
 
@@ -129,7 +129,7 @@ mise run test
 | --- | --- |
 | `mise run test:integration` | 生成ページ、内部リンク、サブパス、CSS、翻訳、メタデータ、テーマの既定値、デモ設定の混入 |
 | `mise run test:e2e` | スキップリンク、キーボード操作、モバイルでの移動、横スクロールの有無、事業内容から問い合わせまでの導線 |
-| `mise run test:visual` | 幅 375px と 1280px のデモ画像。会社紹介は 608px、事業内容は 864px でも比較 |
+| `mise run test:visual` | トップと取扱業務を幅 375px と 1280px で比較 |
 | `mise run test:visual:update` | 意図したデザイン変更に合わせて基準画像を更新 |
 | `mise run test` | 両サイトを準備し、3種類のテストを一括実行 |
 
@@ -174,12 +174,12 @@ pnpm exec playwright-mcp install-browser chromium
 入力はビルド用ワークフローが作成した成果物の数値 ID `artifact-id` と、公開先の Cloudflare の `account-id`、`api-token` です。`url` は PR のプレビュー時だけ出力されます。
 
 1. 呼び出し元で Corp のコミット SHA を固定し、ビルド記録に残します。
-2. 公開先の URL で `mise run build` を実行して成果物を検証した後、ビルド時の `GITHUB_SHA` の全桁と末尾の LF 1文字を `exampleSite/public/version.txt` に書き込みます。ビルドは出力先を作り直すため、先に書いたファイルは残りません。`main` への push ではそのコミット、PR ではテスト用マージコミットの SHA を使います。
-3. `exampleSite/public/` の中身をアップロードします。成果物の直下に `index.html`、`version.txt`、`news/` などが並ぶ構成にします。Action はこの成果物を `exampleSite/public/` に展開します。
+2. 公開先の URL で `mise run build` を実行して成果物を検証した後、ビルド時の `GITHUB_SHA` の全桁と末尾の LF 1文字を `examples/demo-1/public/version.txt` に書き込みます。ビルドは出力先を作り直すため、先に書いたファイルは残りません。`main` への push ではそのコミット、PR ではテスト用マージコミットの SHA を使います。
+3. `examples/demo-1/public/` の中身をアップロードします。成果物の直下に `index.html`、`version.txt`、`services/` などが並ぶ構成にします。Action はこの成果物を `examples/demo-1/public/` に展開します。
 4. 認証情報を渡す前に、成果物の ID が想定したリポジトリ、ワークフロー実行、成功したビルドジョブ、リビジョンに対応することを確認します。`version.txt` は作成者が変更できるため、これだけでは出所を確認できません。
 5. クリーンな公開ジョブで、信頼できるリビジョンの `wrangler.jsonc` を作業領域のルートに置きます。`uses: gkzz/corp/.github/actions/publish-worker@<SHA>` の SHA には、テーマとは独立にレビューした40桁のコミット SHA を指定します。Action と設定は成果物に含めず、認証情報を扱うジョブでは PR 由来のコードや設定を読み込まないでください。
 
-PR と本番は同じ Worker を使います。`wrangler.jsonc` のトップレベルに `name`、`assets.directory`（`./exampleSite/public`）、`"previews": {}` を設定します。PR では `wrangler preview --name pr-<番号>` で PR ごとのプレビューを更新します。`main` への push では `wrangler deploy` で本番を更新します。認証情報は GitHub Environments の `staging` と `production` で分けて管理します。
+PR と本番は同じ Worker を使います。`wrangler.jsonc` のトップレベルに `name`、`assets.directory`（`./examples/demo-1/public`）、`"previews": {}` を設定します。PR では `wrangler preview --name pr-<番号>` で PR ごとのプレビューを更新します。`main` への push では `wrangler deploy` で本番を更新します。認証情報は GitHub Environments の `staging` と `production` で分けて管理します。
 
 本番の `workers.dev` を無効にしても Preview URL を使えるように、`wrangler.jsonc` に `"preview_urls": true` を設定します。初回の PR 公開前に Cloudflare 側でも Preview URL を有効にしてください。
 
