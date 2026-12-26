@@ -234,17 +234,16 @@ Both tasks check the active pnpm version before installing dependencies.
 This repository maintains the [action](.github/actions/publish-worker/action.yml)
 and checks Wrangler without credentials. Only private repositories can call it. The caller provides
 the workflows, staging and production configuration, and secrets.
-The action expects a numeric `artifact-id` from the same workflow run, plus the
+The action expects a numeric `artifact-id` from the build workflow run, plus the
 Cloudflare `account-id` and `api-token` for the target environment. The
 `url` output is set only for a pull request preview.
 
-1. Build and check the demo at the theme revision pinned by the
-   caller. Record that pin alongside the build so it can be verified.
-   The marker below identifies the **caller’s** `GITHUB_SHA`. For a push to
+1. Pin the theme commit and record its SHA with the build.
+   The marker identifies the build workflow run’s `GITHUB_SHA`. For a push to
    `main`, use the pushed commit SHA. For a `pull_request` check, use the test
    merge commit SHA, which can differ from the PR head.
 2. Run `mise run build` with the deployment URL and verify the output.
-   Then write the caller’s full SHA followed by a single LF to
+   Then write the build workflow run’s full SHA followed by a single LF to
    `exampleSite/public/version.txt`.
 3. Upload the contents of `exampleSite/public/` so the static files and
    revision marker sit at the artifact root. The action downloads them
@@ -285,7 +284,7 @@ previews per PR number and all production deployments in a separate group.
 
 ```yaml
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('corp-preview-{0}', github.event.pull_request.number) || 'corp-production' }}
+  group: ${{ github.event_name != 'push' && format('corp-preview-{0}', github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number) || 'corp-production' }}
   cancel-in-progress: false
 ```
 
@@ -294,15 +293,20 @@ workflow-level cancellation that could interrupt a publishing job.
 
 Revisions can change while a job waits. After the publishing job starts,
 the action checks the latest revision again just before running Wrangler.
-The PR must remain open and mergeable against `main`. Both the PR head SHA
-and the test merge SHA must match the triggering event. While GitHub computes
+The PR must remain open and mergeable against `main`. Its head SHA must match
+the build head, and its test merge SHA must match the artifact marker. While GitHub computes
 mergeability, the action retries twice at five-second intervals. It stops
 if the result remains unknown or the API request fails.
 
-The action accepts only pull request merge refs and pushes to `main`.
-The action does not support `workflow_run`. It downloads from the current
-run and compares the marker with the current event's `GITHUB_SHA`.
-For production, the action also verifies that the commit is still the tip of `main`.
+For previews, use `workflow_run` on protected `main` with a GitHub-hosted Ubuntu runner.
+Restrict both environments to `main`. The `workflow_run` event starts the publishing
+workflow when the build workflow finishes. Grant the publishing workflow `actions: read`.
+Check the build workflow path, workflow run ID and run attempt before selecting the artifact.
+The action downloads artifacts only from successful builds linked to exactly one PR
+in the same repository. Never execute PR code in the publishing job.
+
+Direct PR merge refs and pushes to `main` still use the current workflow run and its SHA.
+Production also requires the current tip of `main`.
 
 ## License
 
