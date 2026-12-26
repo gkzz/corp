@@ -1,0 +1,16 @@
+{{ $image := resources.Get .Params.heroImage }}
+{{ if not $image }}{{ errorf "Missing hero image: %s" .Params.heroImage }}{{ end }}
+{{ $urls := slice }}
+{{ range slice 640 1280 }}
+  {{ $file := $image.Resize (printf "%dx webp q82" .) }}
+  {{ $path := printf "img/%s.webp" (crypto.SHA256 $file.Content) }}
+  {{ $output := resources.Copy $path $file }}
+  {{ $url := $output.RelPermalink }}
+  {{ with site.Params.imageBaseURL }}
+    {{ $url = printf "%s/%s" (strings.TrimRight "/" .) (path.Base $path) }}
+  {{ end }}
+  {{ $urls = $urls | append $url }}
+{{ end }}
+<img class="hero-photo" src="{{ index $urls 1 }}" alt="{{ .Params.heroAlt }}"
+     srcset="{{ index $urls 0 }} 640w, {{ index $urls 1 }} 1280w"
+     sizes="(min-width: 864px) 53vw, 100vw" width="{{ $image.Width }}" height="{{ $image.Height }}">

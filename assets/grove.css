@@ -1,0 +1,37 @@
+:root {
+  --color-primary: #245849;
+  --color-text: #193b31;
+  --color-background: #fcfbf6;
+  --color-surface: #eff2e9;
+  --color-border: #c4cbbf;
+  --accent: #906126;
+  --serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+}
+
+.brand, h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.brand {
+  font-size: clamp(1.15rem, 4.9vw, 1.45rem);
+}
+
+.main-nav .cta, .button {
+  border-radius: 3px;
+  letter-spacing: .08em;
+}
+
+.main-nav .cta { padding-inline: 1.5em; }
+.main-nav { justify-content: space-between; }
+p { color: #374e46; }
+.label, .services strong { color: var(--accent); letter-spacing: .16em; }
+.label::before { height: 1px; }
+.section h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+.section > p { max-width: 40em; }
+.services > div { border-color: #9bb0a4; }
+.services h3 { margin-top: .75rem; }
+.services p { font-size: .95rem; }
+.copy li { margin-block: .8em; }
+footer a:hover { color: #f3dcb0; }

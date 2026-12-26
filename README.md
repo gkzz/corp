@@ -21,6 +21,18 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 [デモの設定](exampleSite/hugo.toml)を流用する場合は、公開前に本文と `params.footerNote` を差し替え、`baseURL` を公開先に合わせてください。検索エンジンへの登録を許可する場合は、`noindex` を出力する `params.preview = true` も削除します。
 
+### 士業事務所のデモ
+
+`mise run dev:professional` で[架空の行政書士事務所](examples/professional/)を起動し、<http://localhost:1313/professional/> を開きます。相談室の画像は生成AIで作成しました。Hugo が幅640pxと1280pxの WebP を生成し、通常はサイト内から読み込みます。
+
+Cloudflare R2 から配信する場合は、次の例のように画像の公開先を指定します。
+
+```bash
+HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/professional mise run build:professional
+```
+
+このコマンドは画像をアップロードしません。サイトの公開前に、`examples/professional/public/img/` の WebP を同じファイル名で R2 の `img/corp/professional/` に配置してください。ローカル配信に戻すには `mise run build:professional` を実行します。
+
 ## 導入方法
 
 Hugo Extended と Go を用意し、**自分の Hugo サイトのルート**で作業します。ドメイン、ホスティング先、デプロイ用の認証情報もそのプロジェクトで管理します。
@@ -105,7 +117,7 @@ mise run test
 - `mise install` で [mise.toml](mise.toml) に指定した Hugo Extended と Go を導入します。
 - `mise run dev` で [デモ](http://localhost:1313/corp/)をプレビューします。
 - `mise run build` は Hugo Extended を確認し、デモを `exampleSite/public/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
-- `mise run test` はテスト依存関係を自動で準備し、デモと[英語の検証用サイト](tests/fixtures/consumer/)をビルドして全テストを実行します。英語のサイトでは、Hugo Modules 経由でテーマを利用したときの既定値や、デモの設定が混入していないことを確認します。
+- `mise run test` はテスト依存関係を自動で準備し、2種類のデモと[英語の検証用サイト](tests/fixtures/consumer/)をビルドして全テストを実行します。英語のサイトでは、Hugo Modules 経由でテーマを利用したときの既定値や、デモの設定が混入していないことを確認します。
 
 [Site ワークフロー](.github/workflows/site.yml)では、`main` 向けの PR に `build`、`integration`、`e2e`、`visual`、`worker`、`vee-diff` の6件を必須としています。3種類のテストはそれぞれ独立して実行します。
 

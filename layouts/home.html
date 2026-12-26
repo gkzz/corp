@@ -1,8 +1,12 @@
 {{ define "main" }}
 {{ $services := false }}
 {{ with .Params.servicesPage }}{{ $services = site.GetPage . }}{{ end }}
-<section class="hero">
+<section class="hero{{ if .Params.heroImage }} photo-hero{{ end }}">
+  {{ if .Params.heroImage }}
+    {{ partial "hero-image.html" . }}
+  {{ else }}
   {{ partial "waves.html" . }}
+  {{ end }}
   <div class="wrap">
     {{ with .Params.label }}<div class="label">{{ . }}</div>{{ end }}
     <h1>{{ with .Params.headline }}{{ range . }}<span>{{ . }}</span>{{ end }}{{ else }}{{ site.Title }}{{ end }}</h1>
@@ -34,5 +38,20 @@
     <a class="link" href="{{ .RelPermalink }}">{{ .Params.linkText | default .Title }} →</a>
   </section>
   {{ end }}
+{{ end }}
+{{ with .Params.faq }}
+<section class="tint">
+  <div class="wrap section faq">
+    <h2>{{ $.Params.faqTitle }}</h2>
+    <div>
+      {{ range . }}
+      <details>
+        <summary>{{ .question }}</summary>
+        <p>{{ .answer }}</p>
+      </details>
+      {{ end }}
+    </div>
+  </div>
+</section>
 {{ end }}
 {{ end }}
