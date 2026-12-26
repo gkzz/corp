@@ -17,27 +17,6 @@ type Site = {
   role: 'demo' | 'consumer'
 }
 
-const corporatePages = ['', 'about/', 'services/', 'news/', 'news/preview/', 'contact/', 'privacy/']
-
-export const corporate: Site = {
-  id: 'corporate',
-  role: 'demo',
-  baseURL: 'http://localhost:1313/corp/',
-  root: 'exampleSite/public',
-  locale: 'ja-JP',
-  requiredPages: corporatePages,
-  skip: '本文へ',
-  navigation: 'メイン',
-  title: 'Corp',
-  cta: ['contact/'],
-  noindex: true,
-  visual: {
-    ...Object.fromEntries(corporatePages.map(path => [path, [375, 1280]])),
-    'about/': [375, 608, 1280],
-    'services/': [375, 864, 1280],
-  },
-}
-
 export const professional: Site = {
   id: 'professional',
   role: 'demo',
@@ -47,7 +26,7 @@ export const professional: Site = {
   requiredPages: ['', 'services/', 'about/', 'contact/', 'privacy/'],
   skip: '本文へ',
   navigation: 'メイン',
-  title: '木立行政書士事務所',
+  title: '福来る行政書士事務所（サンプル）',
   cta: ['contact/'],
   noindex: true,
   visual: {
@@ -57,7 +36,6 @@ export const professional: Site = {
 }
 
 export const sites: Site[] = [
-  corporate,
   professional,
   {
     id: 'consumer',

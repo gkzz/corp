@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-marker="$GITHUB_WORKSPACE/exampleSite/public/version.txt"
+marker="$GITHUB_WORKSPACE/examples/demo-1/public/version.txt"
 revision="$GITHUB_SHA"
 if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
   # GITHUB_SHA belongs to the publisher. Check the build marker against the live PR below.

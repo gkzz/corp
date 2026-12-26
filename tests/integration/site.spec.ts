@@ -85,7 +85,7 @@ for (const site of sites) {
           expect(await countNoindexTags(page)).toBe(site.noindex ? 1 : 0)
           if (site.role === 'consumer') {
             if (!path) await expect(page.locator('h1')).toHaveText(site.title)
-            expect(await page.content()).not.toMatch(/試験公開|Software &amp; Engineering/)
+            expect(await page.content()).not.toMatch(/試験公開|福来る行政書士事務所（サンプル）/)
           }
         })
       })

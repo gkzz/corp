@@ -78,9 +78,9 @@ def check(root, base, expected, *, labels, contact=None, allow_extra=False):
 
 
 demo = {"index.html"} | {
-    f"{p}/index.html" for p in ("about", "services", "news", "news/preview", "contact", "privacy")
+    f"{p}/index.html" for p in ("about", "services", "contact", "privacy")
 }
-check(Path("exampleSite/public"), "http://localhost:1313/corp/", demo,
+check(Path("examples/demo-1/public"), "http://localhost:1313/demo-1/", demo,
       labels=("本文へ", "メイン"), contact="contact/", allow_extra=True)
 
 with TemporaryDirectory() as temp:
@@ -109,5 +109,5 @@ path = "github.com/gkzz/corp"
         raise SystemExit("Missing site title fallback")
     for page in output.rglob("*.html"):
         html = page.read_text()
-        if any(s in html for s in ("noindex", "試験公開", "Software &amp; Engineering")):
+        if any(s in html for s in ("noindex", "試験公開", "福来る行政書士事務所（サンプル）")):
             raise SystemExit(f"Demo settings leaked into {page}")

@@ -6,17 +6,11 @@ go = "1.26.0"
 run = """
 set -e
 hugo version | grep -F '+extended'
-rm -rf exampleSite/public
-hugo --source exampleSite --minify --panicOnWarning
+rm -rf examples/demo-1/public
+hugo --source examples/demo-1 --minify --panicOnWarning
 """
 
 [tasks.dev]
-run = "hugo server --source exampleSite --disableFastRender"
-
-[tasks."build:professional"]
-run = "hugo --source examples/demo-1 --minify --panicOnWarning --cleanDestinationDir"
-
-[tasks."dev:professional"]
 run = "hugo server --source examples/demo-1 --disableFastRender"
 
 [tasks.check]
@@ -66,7 +60,7 @@ run = "pnpm install --frozen-lockfile --ignore-scripts"
 
 [tasks."test:prepare"]
 hide = true
-depends = ["build", "build:professional", "test:install"]
+depends = ["build", "test:install"]
 run = "hugo --source tests/fixtures/consumer --panicOnWarning --cleanDestinationDir"
 
 [tasks.test]
