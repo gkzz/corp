@@ -223,9 +223,11 @@ Both tasks check the active pnpm version before installing dependencies.
 
 - Run `mise run worker:lock` after editing the action manifest. Review and
   commit the updated lockfile alongside the manifest.
-- Run `mise run worker:check` to install the locked dependencies in a temporary
-  directory with install scripts disabled and print the Wrangler version.
-  CI runs this check separately without Cloudflare credentials.
+- Run `mise run worker:check` with Bash and jq available. The task uses
+  [GitHub API and Wrangler mocks](tests/worker.sh) to test revision checks
+  and Preview URL selection. It then installs the locked dependencies in a
+  temporary directory with install scripts disabled and prints the Wrangler
+  version. CI runs the same task in the `worker` job without Cloudflare credentials.
 
 ### Demo publishing action
 
@@ -276,9 +278,26 @@ Keep credentials separate in the `staging` and `production` GitHub environments.
 Set `"preview_urls": true` to allow Preview URLs even when production has
 `workers_dev` disabled. Enable Preview URLs in Cloudflare before the first PR preview.
 
-Grant the publishing job `contents: read` and `pull-requests: read`. Before
-updating a preview, the action checks that the PR remains open, targets
-`main`, and still has the same head SHA as the triggering event.
+#### Serialize publishing jobs
+
+In the private repository, grant the publishing job `contents: read` and
+`pull-requests: read`. Add the following job-level setting to serialize
+previews per PR number and all production deployments in a separate group.
+
+```yaml
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('corp-preview-{0}', github.event.pull_request.number) || 'corp-production' }}
+  cancel-in-progress: false
+```
+
+Canceling a job may leave a deployment running in Cloudflare. Avoid
+workflow-level cancellation that could interrupt a publishing job.
+
+Revisions can change while a job waits. After the publishing job starts,
+the action checks the latest revision again just before running Wrangler.
+The PR must remain open and mergeable against `main`. Both the PR head SHA
+and the test merge SHA must match the triggering event. The action stops
+if GitHub is still computing mergeability or the API request fails.
 
 The action accepts only pull request merge refs and pushes to `main`.
 The action does not support `workflow_run`. It downloads from the current

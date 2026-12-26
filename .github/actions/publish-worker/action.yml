@@ -69,23 +69,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      run: |
-        printf '%s\n' "$GITHUB_SHA" | cmp - exampleSite/public/version.txt
-        if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-          # GITHUB_SHA identifies the test merge, not the PR head.
-          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
-          if ! jq -e --arg head "$PR_HEAD_SHA" \
-            '.state == "open" and .base.ref == "main" and .head.sha == $head' <<< "$pr" >/dev/null; then
-            echo "::error::PR #$PR_NUMBER is closed, retargeted or out of date. Refusing to update its Preview."
-            exit 1
-          fi
-        else
-          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
-            echo "::error::main now points to $head_sha. Refusing to deploy $GITHUB_SHA."
-            exit 1
-          fi
-        fi
+      run: bash "$GITHUB_ACTION_PATH/verify-revision.sh"
 
     - name: Publish Worker Preview
       if: github.event_name == 'pull_request'
@@ -95,14 +79,7 @@ runs:
         CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
         PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
-      run: |
-        result=$("$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" preview --config wrangler.jsonc --name "$PREVIEW_NAME" --json)
-        if ! url=$(jq -er '.preview.urls[0] | strings | select(startswith("https://"))' <<< "$result"); then
-          echo "::error::No Preview URL returned. Check that Preview URLs are enabled for this Worker."
-          exit 1
-        fi
-        echo "url=$url" >> "$GITHUB_OUTPUT"
-        echo "[Open $PREVIEW_NAME]($url)" >> "$GITHUB_STEP_SUMMARY"
+      run: node "$GITHUB_ACTION_PATH/preview.mjs"
 
     - name: Deploy production Worker
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
