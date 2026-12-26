@@ -21,7 +21,7 @@ cat > gh <<'MOCK'
 set -eu
 case "$*" in
   'api repos/example/site/pulls/17')
-    if [[ -n "${FIRST_PR:-}" && ! -f waits ]]; then echo "$FIRST_PR"; else echo "$PR_JSON"; fi ;;
+    if [[ -n "${FIRST_PR:-}" && ! -s waits ]]; then echo "$FIRST_PR"; else echo "$PR_JSON"; fi ;;
   'api repos/example/site/git/ref/heads/main --jq .object.sha') echo "$MAIN_SHA" ;;
   *) exit 2 ;;
 esac
@@ -33,7 +33,10 @@ cat > "$action/node_modules/.bin/wrangler" <<'MOCK'
 printf '%s\n' "$RESPONSE"
 exit "${WRANGLER_STATUS:-0}"
 MOCK
-printf '#!/bin/bash\necho wait >> waits\n' > sleep
+cat > sleep <<'MOCK'
+#!/usr/bin/env bash
+echo "$*" >> waits
+MOCK
 chmod +x gh sleep "$action/node_modules/.bin/wrangler"
 export PATH="$PWD:$PATH"
 
@@ -56,6 +59,7 @@ echo "{}" > wrangler.jsonc
 ARTIFACT_ID=bad reject "invalid artifact ID" bash "$action/prepare.sh"
 bash "$action/prepare.sh"
 manifest=$(sed -n "s/^manifest=//p" output)
+[[ -n "$manifest" && "$manifest" != /* ]]
 [[ "$manifest" -ef "$action/package.json" ]]
 [[ "$(dirname "$manifest")/pnpm-lock.yaml" -ef "$action/pnpm-lock.yaml" ]]
 
@@ -66,11 +70,16 @@ echo 'Accepted: current PR'
 PR_HEAD_SHA=old reject 'stale head' "${verify[@]}"
 PR_JSON=$(jq '.merge_commit_sha="merge2"' <<< "$PR_JSON") reject 'same head, stale merge' "${verify[@]}"
 PR_JSON=$(jq '.merge_commit_sha=null' <<< "$PR_JSON") reject 'missing merge SHA' "${verify[@]}"
-FIRST_PR=$(jq '.mergeable=null' <<< "$PR_JSON") "${verify[@]}"
-[[ $(wc -l < waits) == 1 ]]
+pending=$(jq '.mergeable=null' <<< "$PR_JSON")
+FIRST_PR="$pending" "${verify[@]}"
+printf '5\n' | cmp - waits
 : > waits
-PR_JSON=$(jq '.mergeable=null' <<< "$PR_JSON") reject 'pending merge calculation' "${verify[@]}"
-[[ $(wc -l < waits) == 2 ]]
+FIRST_PR="$pending" PR_JSON=$(jq '.head.sha="head2"' <<< "$PR_JSON") \
+  reject 'head changed during retry' "${verify[@]}"
+printf '5\n' | cmp - waits
+: > waits
+PR_JSON="$pending" reject 'pending merge calculation' "${verify[@]}"
+printf '5\n5\n' | cmp - waits
 PR_JSON=$(jq '.mergeable=false' <<< "$PR_JSON") reject 'conflicting PR' "${verify[@]}"
 PR_JSON=$(jq '.state="closed"' <<< "$PR_JSON") reject 'closed PR' "${verify[@]}"
 PR_JSON=$(jq '.base.ref="other"' <<< "$PR_JSON") reject 'retargeted PR' "${verify[@]}"
