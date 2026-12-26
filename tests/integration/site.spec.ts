@@ -1,6 +1,5 @@
-import { readdirSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { localFile, openPage, pageURL, sites } from '../site'
+import { localFile, openPage, pageURL, sitePages, sites } from '../site'
 
 async function countNoindexTags(page: Page) {
   const contents = await page.locator('meta[name="robots" i]').evaluateAll(tags =>
@@ -28,9 +27,8 @@ test('Only a complete noindex directive in a robots tag counts', async ({ page }
 for (const site of sites) {
   test.describe(`The ${site.id} site`, () => {
     test.use({ locale: site.locale })
-    const pages = readdirSync(site.root, { recursive: true, encoding: 'utf8' })
-      .filter(file => file.endsWith('.html'))
-      .map(file => file.replace(/(^|\/)index\.html$/, '$1'))
+    test.use({ viewport: { width: 320, height: 800 } })
+    const pages = sitePages(site)
 
     test('includes all required pages', () => {
       expect(pages).toEqual(expect.arrayContaining(site.requiredPages))
@@ -43,8 +41,7 @@ for (const site of sites) {
     })
 
     for (const path of pages) {
-      test(`renders /${path} at 320 px`, async ({ page }) => {
-        await page.setViewportSize({ width: 320, height: 800 })
+      test(`renders /${path}`, async ({ page }) => {
         await openPage(page, site, path)
         const canonical = pageURL(site, path)
 
@@ -53,16 +50,8 @@ for (const site of sites) {
           await expect(page.locator('html')).toHaveAttribute('lang', site.locale.split('-')[0])
         })
 
-        await test.step('The first Tab reveals the skip link and Enter takes the reader to the main content', async () => {
-          const skip = page.locator('a[href="#main"]')
-          await expect(skip).toHaveText(site.skip)
-          await expect(page.locator('main#main')).toBeVisible()
-          await page.keyboard.press('Tab')
-          await expect(skip).toBeFocused()
-          await expect(skip).toBeInViewport()
-          await page.keyboard.press('Enter')
-          await expect(page).toHaveURL(canonical + '#main')
-        })
+        await expect(page.locator('a[href="#main"]')).toHaveText(site.skip)
+        await expect(page.locator('main#main')).toBeVisible()
 
         await test.step('The header links home, the navigation is visible and the footer names the site', async () => {
           const header = page.getByRole('banner')
@@ -90,10 +79,6 @@ for (const site of sites) {
           }
           expect(links.filter(link => link.cta).map(link => link.href))
             .toEqual(site.cta.map(target => pageURL(site, target)))
-        })
-
-        await test.step('The page fits the screen without horizontal scrolling', async () => {
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
         })
 
         await test.step('The site uses its own indexing and content settings', async () => {

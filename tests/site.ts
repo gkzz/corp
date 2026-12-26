@@ -1,4 +1,4 @@
-import { realpathSync, statSync } from 'node:fs'
+import { readdirSync, realpathSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 
@@ -55,6 +55,12 @@ export const sites: Site[] = [
     visual: {},
   },
 ]
+
+export function sitePages(site: Site) {
+  return readdirSync(site.root, { recursive: true, encoding: 'utf8' })
+    .filter(file => file.endsWith('.html'))
+    .map(file => file.replace(/(^|\/)index\.html$/, '$1'))
+}
 
 // Only filesystem paths and raw paths from the site definitions need encoding.
 export function pageURL(site: Site, path: string) {

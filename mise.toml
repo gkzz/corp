@@ -4,6 +4,8 @@ go = "1.26.0"
 
 [tasks.build]
 run = """
+set -e
+hugo version | grep -F '+extended'
 rm -rf exampleSite/public
 hugo --source exampleSite --minify --panicOnWarning
 """
@@ -12,10 +14,12 @@ hugo --source exampleSite --minify --panicOnWarning
 run = "hugo server --source exampleSite --disableFastRender"
 
 [tasks.check]
-depends = ["test:prepare"]
-run = "hugo version | grep -F '+extended'"
+hide = true
+description = "Compatibility check for publishing workflows"
+depends = ["build"]
+run = "python3 tests/check.py"
 
-[tasks.worker-pnpm]
+[tasks."worker:pnpm"]
 hide = true
 dir = ".github/actions/publish-worker"
 run = """
@@ -28,14 +32,14 @@ if [ "pnpm@$actual" != "$expected" ]; then
 fi
 """
 
-[tasks.worker-lock]
-depends = ["worker-pnpm"]
+[tasks."worker:lock"]
+depends = ["worker:pnpm"]
 description = "Refresh the deployment tool lockfile after editing its package.json"
 dir = ".github/actions/publish-worker"
 run = "pnpm install --lockfile-only --ignore-scripts"
 
-[tasks.worker-check]
-depends = ["worker-pnpm"]
+[tasks."worker:check"]
+depends = ["worker:pnpm"]
 description = "Verify the locked Wrangler install without deploying"
 run = """
 set -eu
@@ -48,21 +52,23 @@ WRANGLER_SEND_METRICS=false ./node_modules/.bin/wrangler --version
 """
 
 [tasks."test:install"]
+hide = true
 dir = "tests"
 tools = { node = "24.22.3", pnpm = "12.24.0" }
 run = "pnpm install --frozen-lockfile --ignore-scripts"
 
 [tasks."test:prepare"]
-depends = ["build"]
+hide = true
+depends = ["build", "test:install"]
 run = "hugo --source tests/fixtures/consumer --panicOnWarning --cleanDestinationDir"
 
-[tasks."test:browser"]
+[tasks.test]
 depends = ["test:prepare"]
 run = "bash tests/playwright.sh"
 
 [tasks."test:visual:update"]
 depends = ["test:prepare"]
-run = "bash tests/playwright.sh visual --update-snapshots=changed"
+run = "bash tests/playwright.sh tests/visual/ --update-snapshots=changed"
 
 [tasks."test:integration"]
 depends = ["test:prepare"]
@@ -75,6 +81,3 @@ run = "bash tests/playwright.sh tests/e2e/"
 [tasks."test:visual"]
 depends = ["test:prepare"]
 run = "bash tests/playwright.sh tests/visual/"
-
-[tasks.test]
-depends = ["check", "test:browser"]

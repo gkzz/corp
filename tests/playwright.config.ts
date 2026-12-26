@@ -1,10 +1,10 @@
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: '.',
   forbidOnly: true,
   workers: 2,
-  outputDir: 'test-results/playwright',
+  outputDir: '../test-results/playwright',
   reporter: 'list',
   updateSnapshots: 'none',
   snapshotPathTemplate: '{testDir}/visual/snapshots/{arg}{ext}',

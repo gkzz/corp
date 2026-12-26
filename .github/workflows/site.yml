@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  build:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
@@ -29,10 +29,15 @@ jobs:
           install: true
           cache: true
 
-      - name: Build and check the site
-        run: mise run check
+      - name: Build the demo
+        run: mise run build
 
-  browser:
+  test:
+    name: ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [integration, e2e, visual]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,22 +53,19 @@ jobs:
           install: true
           cache: true
 
-      - name: Install Playwright Test
-        run: mise run test:install
-
-      - name: Run integration, E2E and visual tests in Chromium
-        run: mise run test:browser
+      - name: Run ${{ matrix.suite }} tests
+        run: mise run test:${{ matrix.suite }}
 
       - name: Save Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: playwright-failures-${{ github.run_attempt }}
+          name: playwright-${{ matrix.suite }}-${{ github.run_attempt }}
           path: test-results/playwright/
           if-no-files-found: ignore
           retention-days: 1
 
-  worker-check:
+  worker:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -91,7 +93,7 @@ jobs:
       - name: Check the locked Wrangler installation
         env:
           MISE_TASK_AUTO_INSTALL: "false"
-        run: mise run worker-check
+        run: mise run worker:check
 
   vee-diff:
     if: github.event_name == 'pull_request'
