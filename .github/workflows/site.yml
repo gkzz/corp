@@ -78,6 +78,8 @@ jobs:
       - name: Compare dependencies with vee
         id: vee
         uses: gkzz/vee/.github/actions/vee-diff@60fd68f1eb110bc3a50919ad5c4bfe5ed6cdd1fe
+        with:
+          mise-min-version: true
 
       - name: Summarize vee result
         if: ${{ !cancelled() }}
