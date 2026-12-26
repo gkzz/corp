@@ -262,13 +262,25 @@ Cloudflare `account-id` and `api-token` for the target environment. The
 5. In a clean publishing job, check out the reviewed Corp commit by full
    SHA and place the entire action directory at `.github/actions/publish-worker/`
    in the workspace. Invoke it with `uses: ./.github/actions/publish-worker`.
-   Supply `wrangler.staging.jsonc` for PR previews or `wrangler.jsonc` for
-   pushes to main at the workspace root from a trusted revision.
-   Both configs must point to `./exampleSite/public`. Keep the action and
+   Place `wrangler.jsonc` from a trusted revision at the workspace root.
+   Keep the action and
    config out of the artifact. Never load executable code or configuration
    from a PR in the job that receives credentials.
 
-Only pull request merge refs and pushes to `main` are supported.
+Use one Worker for both previews and production. In `wrangler.jsonc`, set
+the top-level `name`, `assets.directory` (`./exampleSite/public`), and
+`"previews": {}`. For each PR, `wrangler preview --name pr-<number>` updates
+that PR's preview. A push to `main` runs `wrangler deploy` for production.
+Keep credentials separate in the `staging` and `production` GitHub environments.
+
+Set `"preview_urls": true` to allow Preview URLs even when production has
+`workers_dev` disabled. Enable Preview URLs in Cloudflare before the first PR preview.
+
+Grant the publishing job `contents: read` and `pull-requests: read`. Before
+updating a preview, the action checks that the PR remains open, targets
+`main`, and still has the same head SHA as the triggering event.
+
+The action accepts only pull request merge refs and pushes to `main`.
 The action does not support `workflow_run`. It downloads from the current
 run and compares the marker with the current event's `GITHUB_SHA`.
 For production, the action also verifies that the commit is still the tip of `main`.

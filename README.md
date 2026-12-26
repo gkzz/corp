@@ -165,7 +165,13 @@ pnpm exec playwright-mcp install-browser chromium
 2. `mise run check` の完了後、呼び出し元の `GITHUB_SHA` の全桁と末尾の LF 1文字を `exampleSite/public/version.txt` に書き込みます。`check` は出力先を作り直すため、先に書いたファイルは残りません。`main` への push ではそのコミット、PR ではテスト用マージコミットの SHA を使います。
 3. `exampleSite/public/` の中身をアップロードします。成果物の直下に `index.html`、`version.txt`、`news/` などが並ぶ構成にします。Action はこの成果物を `exampleSite/public/` に展開します。
 4. 認証情報を渡す前に、成果物の ID が想定したリポジトリ、ワークフロー実行、成功したビルドジョブ、リビジョンに対応することを確認します。`version.txt` は作成者が変更できるため、これだけでは出所を確認できません。
-5. クリーンな公開ジョブで、レビュー済みの Corp を完全な SHA で指定し、Action のディレクトリ全体を `.github/actions/publish-worker/` に配置します。信頼できるリビジョンから設定ファイルを取得し、作業領域のルートに置きます。PR では `wrangler.staging.jsonc`、本番では `wrangler.jsonc` を使います。どちらも `./exampleSite/public` を参照します。`uses: ./.github/actions/publish-worker` で Action を呼び出します。Action と設定は成果物に含めず、認証情報を扱うジョブでは PR 由来のコードや設定を読み込まないでください。
+5. クリーンな公開ジョブで、レビュー済みの Corp を完全な SHA で指定し、Action のディレクトリ全体を `.github/actions/publish-worker/` に配置します。信頼できるリビジョンから `wrangler.jsonc` を取得し、作業領域のルートに置きます。`uses: ./.github/actions/publish-worker` で Action を呼び出します。Action と設定は成果物に含めず、認証情報を扱うジョブでは PR 由来のコードや設定を読み込まないでください。
+
+PR と本番は同じ Worker を使います。`wrangler.jsonc` のトップレベルに `name`、`assets.directory`（`./exampleSite/public`）、`"previews": {}` を設定します。PR では `wrangler preview --name pr-<番号>` で PR ごとのプレビューを更新します。`main` への push では `wrangler deploy` で本番を更新します。認証情報は GitHub Environments の `staging` と `production` で分けて管理します。
+
+本番の `workers.dev` を無効にしても Preview URL を使えるように、`wrangler.jsonc` に `"preview_urls": true` を設定します。初回の PR 公開前に Cloudflare 側でも Preview URL を有効にしてください。
+
+公開ジョブには `contents: read` と `pull-requests: read` が必要です。PR の公開直前に、PR が開いていて、マージ先が `main` かつ先端の SHA がイベント時と一致することを確認します。
 
 対象は PR のマージ用 ref と `main` への push に限られます。`workflow_run` には対応していません。同じ実行の成果物にある `version.txt` とイベントの `GITHUB_SHA` を照合し、本番公開時には対象コミットが引き続き `main` の先頭であることも確認します。
 
