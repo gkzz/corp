@@ -159,7 +159,7 @@ pnpm exec playwright-mcp install-browser chromium
 
 このリポジトリでは[公開用 Action](.github/actions/publish-worker/action.yml) を保守します。呼び出し元の非公開リポジトリでワークフロー、ステージングと本番の設定、認証情報を管理してください。
 
-入力はビルド実行で作成した成果物の数値 ID `artifact-id` と、公開先の Cloudflare の `account-id`、`api-token` です。`url` は PR のプレビュー時だけ出力されます。
+入力はビルド用ワークフローが作成した成果物の数値 ID `artifact-id` と、公開先の Cloudflare の `account-id`、`api-token` です。`url` は PR のプレビュー時だけ出力されます。
 
 1. 呼び出し元で Corp のコミット SHA を固定し、ビルド記録に残します。
 2. 公開先の URL で `mise run build` を実行して成果物を検証した後、ビルド時の `GITHUB_SHA` の全桁と末尾の LF 1文字を `exampleSite/public/version.txt` に書き込みます。ビルドは出力先を作り直すため、先に書いたファイルは残りません。`main` への push ではそのコミット、PR ではテスト用マージコミットの SHA を使います。
@@ -187,9 +187,11 @@ concurrency:
 
 Preview の更新には、PR が開いていて `main` へマージできることが必要です。PR の先端 SHA とテスト用マージコミットの SHA は、それぞれビルド元の先端 SHA と成果物の `version.txt` に一致する必要があります。マージ可否の計算中は5秒間隔で最大2回再取得します。未確定のままの場合や API エラー時は公開しません。
 
-PR の公開には、保護した `main` 上の `workflow_run` と GitHub ホストの Ubuntu ランナーを推奨します。両環境の公開元を `main` に制限します。呼び出し元でビルドのワークフローパスと実行回を確認し、`actions: read` を付与します。Action は同じリポジトリの PR が1件だけ紐づく成功した実行から成果物を取得します。PR のコードは公開ジョブで実行しません。
+PR のプレビューには、保護した `main` 上の公開用ワークフローと GitHub ホストの Ubuntu ランナーを推奨します。両環境の公開元を `main` に制限します。
 
-従来の PR マージ用 ref と `main` への push では同じ実行の成果物を使い、ビルド時の SHA と照合します。本番では `main` の先頭も確認します。
+ビルド用ワークフローが完了すると、`workflow_run` イベントで公開用ワークフローが起動します。公開用ワークフローには `actions: read` を付与します。ビルド用ワークフローのパス、ワークフロー実行 ID、試行番号を確認し、対象の成果物を選びます。Action はビルドが成功し、同じリポジトリの PR が1件だけ紐づいている場合に成果物を取得します。公開ジョブでは PR のコードを実行しません。
+
+従来の PR マージ用 ref と `main` への push では同一のワークフロー実行で作成した成果物を使い、ビルド時の SHA と照合します。本番では `main` の先頭も確認します。
 
 ## ライセンス
 

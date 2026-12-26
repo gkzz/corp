@@ -234,16 +234,16 @@ Both tasks check the active pnpm version before installing dependencies.
 This repository maintains the [action](.github/actions/publish-worker/action.yml)
 and checks Wrangler without credentials. Only private repositories can call it. The caller provides
 the workflows, staging and production configuration, and secrets.
-The action expects a numeric `artifact-id` from the build run, plus the
+The action expects a numeric `artifact-id` from the build workflow run, plus the
 Cloudflare `account-id` and `api-token` for the target environment. The
 `url` output is set only for a pull request preview.
 
 1. Pin the theme commit and record its SHA with the build.
-   The marker identifies the build run’s `GITHUB_SHA`. For a push to
+   The marker identifies the build workflow run’s `GITHUB_SHA`. For a push to
    `main`, use the pushed commit SHA. For a `pull_request` check, use the test
    merge commit SHA, which can differ from the PR head.
 2. Run `mise run build` with the deployment URL and verify the output.
-   Then write the build run’s full SHA followed by a single LF to
+   Then write the build workflow run’s full SHA followed by a single LF to
    `exampleSite/public/version.txt`.
 3. Upload the contents of `exampleSite/public/` so the static files and
    revision marker sit at the artifact root. The action downloads them
@@ -299,11 +299,13 @@ mergeability, the action retries twice at five-second intervals. It stops
 if the result remains unknown or the API request fails.
 
 For previews, use `workflow_run` on protected `main` with a GitHub-hosted Ubuntu runner.
-Restrict both environments to `main`. Check the source workflow path and run attempt
-in the caller and grant `actions: read`. The action downloads from a successful
-run associated with exactly one same-repository PR. Never execute PR code in the publishing job.
+Restrict both environments to `main`. The `workflow_run` event starts the publishing
+workflow when the build workflow finishes. Grant the publishing workflow `actions: read`.
+Check the build workflow path, workflow run ID and run attempt before selecting the artifact.
+The action downloads artifacts only from successful builds linked to exactly one PR
+in the same repository. Never execute PR code in the publishing job.
 
-Direct PR merge refs and pushes to `main` still use the current run and its SHA.
+Direct PR merge refs and pushes to `main` still use the current workflow run and its SHA.
 Production also requires the current tip of `main`.
 
 ## License
