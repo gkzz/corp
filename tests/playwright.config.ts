@@ -1,10 +1,10 @@
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: '.',
   forbidOnly: true,
   workers: 2,
-  outputDir: 'test-results/playwright',
+  outputDir: '../test-results/playwright',
   reporter: 'list',
   updateSnapshots: 'none',
   snapshotPathTemplate: '{testDir}/visual/snapshots/{arg}{ext}',
@@ -14,6 +14,7 @@ export default defineConfig({
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
     screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
   },
   expect: {
     toHaveScreenshot: { animations: 'disabled', maxDiffPixels: 0 },

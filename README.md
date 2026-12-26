@@ -93,42 +93,63 @@ choose how much to keep.
 
 ## Development
 
-Install [mise](https://mise.jdx.dev/) and Python 3.9+.
+Install [mise](https://mise.jdx.dev/).
 Mise manages the pinned versions of Hugo Extended and Go.
 
 ```sh
 mise install
 mise run dev
 mise run build
-mise run check
+mise run test
 ```
 
-The demo's `go.mod` points to the repository root. Each build replaces
-`exampleSite/public/`. The check builds the demo and a temporary consumer,
-then verifies pages, internal links, CSS and subpath URLs.
+The demo's `go.mod` points to the repository root. `mise run build` verifies
+Hugo Extended and builds the demo in `exampleSite/public/` with warnings
+treated as errors. `mise run test` prepares the demo and the independent
+English Hugo Modules [consumer](tests/fixtures/consumer/), installs the pinned
+test dependencies when needed, and runs all test suites. The development and
+build commands do not require Node.js, pnpm, Docker or a browser. Tests require
+Docker.
 
-### Browser tests
+CI reports `build`, `integration`, `e2e`, `visual`, `worker` and `vee-diff`
+as separate checks. The three Playwright suites run independently, so a
+failure identifies its test category and does not hide the results of the
+other suites. All six checks are required for pull requests to `main`.
 
-The separate `browser` CI job runs Chromium against local builds of the
-Japanese demo and an English site that imports Corp as a Hugo module.
-To reproduce it, start Docker and run these commands from the repository root.
+### Tests
+
+Start Docker and run the same mise tasks used by CI from the repository root.
+The first test run installs the pinned dependencies automatically.
 
 ```sh
-mise run test:install
-mise run test:browser
+mise run test
 ```
 
-The install task uses the lockfile in `tests/`. Docker pulls the matching
-Playwright image on first use. The container runs without network access
-and reads the built files and screenshot baselines from read-only mounts.
-The integration tests check keyboard navigation, canonical URLs, links
-and styles at 320 px. Screenshots cover the demo at 375 and 1280 px,
-plus the company page at 608 px and services at 864 px.
+| Command | Coverage |
+| --- | --- |
+| `mise run test:integration` | Generated page inventory, internal links, subpaths, CSS, translations, metadata, theme defaults and demo setting isolation |
+| `mise run test:e2e` | Skip links, keyboard focus, mobile navigation, horizontal overflow and the path from services to contact |
+| `mise run test:visual` | Demo screenshots at 375 and 1280 px, plus company at 608 px and services at 864 px |
+| `mise run test:visual:update` | Intentionally update changed visual baselines |
+| `mise run test` | Prepare both sites and run integration, E2E and visual tests |
 
-Inspect failures in `test-results/playwright/` before the next run or
-download the CI artifact within one day. For intentional layout changes,
+The hidden `test:install` task uses pinned Node.js and pnpm versions. It installs
+Playwright Test with the frozen [tests lockfile](tests/pnpm-lock.yaml). The
+Docker tag comes from the pinned `@playwright/test` version in
+[tests/package.json](tests/package.json). Renovate can update that dependency
+independently of the optional Playwright MCP package at the repository root.
+CI does not install or run MCP.
+
+Docker pulls the image on first use. During tests, Chromium has no external
+network access. Playwright serves requests from read-only build outputs.
+Normal runs also mount the screenshot baselines read-only.
+
+Inspect screenshots, visual diffs and `trace.zip` in `test-results/playwright/`
+before the next run or download the CI artifact within one day. Open the
+trace in [Trace Viewer](https://trace.playwright.dev/) to inspect the
+actions and DOM snapshots leading up to a failure. For intentional layout changes,
 run `mise run test:visual:update`, review each changed PNG in
-`tests/visual/snapshots/<site-id>/`, then rerun `mise run test:browser`.
+`tests/visual/snapshots/<site-id>/`, then rerun `mise run test`.
 
 #### Adding another demo
 
@@ -136,8 +157,9 @@ The theme owns shared layouts, styles and translations. Each demo owns
 its content, images and Hugo configuration. The current corporate demo
 lives in `exampleSite/`. To cover another industry with the same tests:
 
-1. Build the demo in `test:prepare` and mount its output read-only in
-   `tests/playwright.sh`.
+1. Add its Hugo build to the hidden `test:prepare` task. In
+   [tests/playwright.sh](tests/playwright.sh), mount any output outside `tests/`
+   read-only.
 2. Add a demo to `sites` in [tests/site.ts](tests/site.ts). Give it a
    unique ID, its own output path, a base URL ending in `/`, locale,
    labels, contact links and indexing policy. List required pages and
@@ -162,7 +184,7 @@ pnpm exec playwright-mcp install-browser chromium
 Start a new Codex session and run `mise run dev`. Ask Codex to open the
 local demo in Playwright at 320 and 375 px, then check the company details
 around 608 px and service cards around 864 px. The browser uses an isolated
-profile. The Hugo build and site checks do not need pnpm or a browser.
+profile. The Hugo build does not need pnpm or a browser.
 
 ### Publishing tools for maintainers
 
@@ -171,11 +193,17 @@ install Node.js 22.19.0 or later and the exact pnpm version specified by
 `packageManager` in the [action manifest](.github/actions/publish-worker/package.json).
 Both tasks check the active pnpm version before installing dependencies.
 
-- Run `mise run worker-lock` after editing the action manifest. Review and
+- Run `mise run worker:lock` after editing the action manifest. Review and
   commit the updated lockfile alongside the manifest.
-- Run `mise run worker-check` to install the locked dependencies in a temporary
+- Run `mise run worker:check` to install the locked dependencies in a temporary
   directory with install scripts disabled and print the Wrangler version.
   CI runs this check separately without Cloudflare credentials.
+
+The legacy `mise run check` task remains available for the private publishing
+caller during migration. It requires Python 3.9 or later and retains the
+generated HTML checks as well as the
+Hugo Extended check. Remove or change this task only after the caller has
+moved to the replacement checks.
 
 ### Demo publishing action
 
