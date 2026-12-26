@@ -91,7 +91,7 @@ jobs:
           version: "2026.12.6"
           install: false
 
-      - name: Check the locked Wrangler installation
+      - name: Test publishing checks and verify Wrangler
         env:
           MISE_TASK_AUTO_INSTALL: "false"
         run: mise run worker:check

@@ -153,7 +153,7 @@ pnpm exec playwright-mcp install-browser chromium
 デモの公開用 Action を保守する場合は、Node.js 22.19.0 以降と [package.json](.github/actions/publish-worker/package.json) の `packageManager` に指定された pnpm を用意します。どちらのタスクも依存関係のインストール前に pnpm のバージョンを確認します。
 
 - `mise run worker:lock` は依存関係の定義を変更した後に実行します。更新されたロックファイルを確認し、定義と一緒にコミットします。
-- `mise run worker:check` は一時ディレクトリに固定バージョンの依存関係をインストールし、Wrangler のバージョンを表示します。インストールスクリプトは無効です。CI でも Cloudflare の認証情報を使わずに実行します。
+- `mise run worker:check` は Bash と jq を使い、[GitHub API と Wrangler のモック](tests/worker.sh)で公開前のリビジョン検査と Preview URL の選択をテストします。続いて一時ディレクトリに固定バージョンの依存関係をインストールし、Wrangler のバージョンを表示します。CI の `worker` ジョブも同じタスクを実行します。Cloudflare の認証情報は不要です。
 
 ### デモ公開用の Action
 
@@ -171,7 +171,21 @@ PR と本番は同じ Worker を使います。`wrangler.jsonc` のトップレ�
 
 本番の `workers.dev` を無効にしても Preview URL を使えるように、`wrangler.jsonc` に `"preview_urls": true` を設定します。初回の PR 公開前に Cloudflare 側でも Preview URL を有効にしてください。
 
-公開ジョブには `contents: read` と `pull-requests: read` が必要です。PR の公開直前に、PR が開いていて、マージ先が `main` かつ先端の SHA がイベント時と一致することを確認します。
+#### 公開ジョブの直列化
+
+呼び出し元の非公開リポジトリで、公開ジョブに `contents: read` と `pull-requests: read` を付与します。次の設定を公開ジョブに追加し、同じ PR 番号への公開は1件ずつ、本番への公開は全体で1件ずつ実行してください。
+
+```yaml
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('corp-preview-{0}', github.event.pull_request.number) || 'corp-production' }}
+  cancel-in-progress: false
+```
+
+公開中のジョブをキャンセルしても、Cloudflare が受け付けた処理は取り消せない場合があります。ワークフロー全体のキャンセル設定で公開ジョブを中断しないでください。
+
+公開ジョブの待機中に新しいコミットが追加されることもあります。ジョブの開始後、Action は Wrangler を実行する直前に最新の状態を再確認します。
+
+Preview の更新には、PR が開いていて `main` へマージできることが必要です。PR の先端 SHA とテスト用マージコミットの SHA は、それぞれイベント時の値と一致する必要があります。マージ可否の計算中や API エラー時は公開しません。
 
 対象は PR のマージ用 ref と `main` への push に限られます。`workflow_run` には対応していません。同じ実行の成果物にある `version.txt` とイベントの `GITHUB_SHA` を照合し、本番公開時には対象コミットが引き続き `main` の先頭であることも確認します。
 

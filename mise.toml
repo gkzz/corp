@@ -40,9 +40,10 @@ run = "pnpm install --lockfile-only --ignore-scripts"
 
 [tasks."worker:check"]
 depends = ["worker:pnpm"]
-description = "Verify the locked Wrangler install without deploying"
+description = "Test publishing checks with mocks and verify the locked Wrangler install"
 run = """
 set -eu
+bash tests/worker.sh
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cp .github/actions/publish-worker/package.json .github/actions/publish-worker/pnpm-lock.yaml "$work/"
