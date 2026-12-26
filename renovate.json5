@@ -1,6 +1,26 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>gkzz/renovate-config"],
+  "extends": [
+    "github>gkzz/renovate-config",
+    "github>gkzz/renovate-config:node-preset.json5",
+    "github>gkzz/renovate-config:go-preset.json5",
+    "github>gkzz/renovate-config:actions-lock.json5"
+  ],
+  "packageRules": [
+    {
+      "description": "Review Playwright MCP, Playwright Test and Wrangler independently",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@playwright/mcp", "@playwright/test", "wrangler"],
+      "groupName": null
+    },
+    {
+      "description": "Update pnpm across all packageManager fields and mise in one PR",
+      "matchManagers": ["npm", "mise"],
+      "matchPackageNames": ["pnpm"],
+      "groupName": "pnpm",
+      "groupSlug": "pnpm"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",

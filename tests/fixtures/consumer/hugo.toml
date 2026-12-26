@@ -1,0 +1,5 @@
+baseURL = "https://example.org/client/"
+title = "Acme"
+
+[[module.imports]]
+path = "github.com/gkzz/corp"

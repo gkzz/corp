@@ -2,7 +2,7 @@ name: Publish checked Worker assets
 description: Publish the checked demo to a PR preview or the production Worker.
 inputs:
   artifact-id:
-    description: ID of the artifact from the check job
+    description: ID of the artifact from the successful build run
     required: true
   api-token:
     description: Cloudflare token for the selected environment
@@ -18,23 +18,21 @@ runs:
   using: composite
   steps:
     - name: Check private caller and deployment configuration
+      id: prepare
       shell: bash
       env:
         PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
       run: |
         if [[ "$PRIVATE_REPOSITORY" != true ]]; then
           echo "::error::Publishing requires a private repository."
           exit 1
         fi
         case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
-          pull_request:refs/pull/*/merge) config=wrangler.staging.jsonc ;;
-          push:refs/heads/main) config=wrangler.jsonc ;;
+          pull_request:refs/pull/*/merge|workflow_run:refs/heads/main|push:refs/heads/main) ;;
           *) echo "::error::Unsupported publishing event or ref"; exit 1 ;;
         esac
-        if [[ ! -s "$config" || -L "$config" ]]; then
-          echo "::error::Expected $config from a trusted private checkout."
-          exit 1
-        fi
+        bash "$GITHUB_ACTION_PATH/prepare.sh"
 
     - name: Set up Node.js
       uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -45,15 +43,12 @@ runs:
     - name: Set up pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
-        package_json_file: .github/actions/publish-worker/package.json
+        package_json_file: ${{ steps.prepare.outputs.manifest }}
 
     - name: Install Wrangler
       working-directory: ${{ github.action_path }}
       shell: bash
-      env:
-        ARTIFACT_ID: ${{ inputs.artifact-id }}
       run: |
-        [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || { echo "::error::Missing or invalid artifact ID"; exit 1; }
         pnpm install --frozen-lockfile --ignore-scripts
         ./node_modules/.bin/wrangler --version
 
@@ -61,36 +56,28 @@ runs:
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
       with:
         artifact-ids: ${{ inputs.artifact-id }}
+        run-id: ${{ github.event.workflow_run.id || github.run_id }}
+        github-token: ${{ github.event_name == 'workflow_run' && github.token || '' }}
         merge-multiple: true
-        path: exampleSite/public
+        path: ${{ github.workspace }}/exampleSite/public
 
     - name: Verify revision
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-      run: |
-        printf '%s\n' "$GITHUB_SHA" | cmp - exampleSite/public/version.txt
-        if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
-            echo "::error::main now points to $head_sha. Refusing to deploy $GITHUB_SHA."
-            exit 1
-          fi
-        fi
+        PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number }}
+        PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+      run: bash "$GITHUB_ACTION_PATH/verify-revision.sh"
 
     - name: Publish Worker Preview
-      if: github.event_name == 'pull_request'
+      if: github.event_name == 'pull_request' || github.event_name == 'workflow_run'
       id: preview
       shell: bash
       env:
         CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
-        PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
-      run: |
-        result=$("$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" preview --config wrangler.staging.jsonc --name "$PREVIEW_NAME" --json)
-        url=$(jq -er '.preview.urls[0]' <<< "$result")
-        echo "url=$url" >> "$GITHUB_OUTPUT"
-        echo "[Open $PREVIEW_NAME]($url)" >> "$GITHUB_STEP_SUMMARY"
+        PREVIEW_NAME: pr-${{ github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number }}
+      run: node "$GITHUB_ACTION_PATH/preview.mjs"
 
     - name: Deploy production Worker
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -99,4 +86,4 @@ runs:
         CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
       run: |
-        "$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" deploy --config wrangler.jsonc
+        "$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" deploy --config "$GITHUB_WORKSPACE/wrangler.jsonc"
