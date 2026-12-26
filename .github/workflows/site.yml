@@ -29,8 +29,9 @@ jobs:
           install: true
           cache: true
 
-      - name: Build the demo
-        run: mise run build
+      # Switch back to mise run build and remove the Python check once corp-private migrates.
+      - name: Build and verify publishing compatibility
+        run: mise run check
 
   test:
     name: ${{ matrix.suite }}
