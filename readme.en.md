@@ -243,9 +243,9 @@ Cloudflare `account-id` and `api-token` for the target environment. The
    The marker below identifies the **caller’s** `GITHUB_SHA`. For a push to
    `main`, use the pushed commit SHA. For a `pull_request` check, use the test
    merge commit SHA, which can differ from the PR head.
-2. After `mise run check`, the calling workflow must write that full SHA
-   followed by a single LF in `exampleSite/public/version.txt`. The check rebuilds
-   the directory and does not create this file.
+2. Run `mise run build` with the deployment URL and verify the output.
+   Then write the caller’s full SHA followed by a single LF to
+   `exampleSite/public/version.txt`.
 3. Upload the contents of `exampleSite/public/` so the static files and
    revision marker sit at the artifact root. The action downloads them
    into `exampleSite/public/`. An example artifact contains:
@@ -261,9 +261,8 @@ Cloudflare `account-id` and `api-token` for the target environment. The
    artifact ID came from the expected repository, workflow run, successful
    build job and revision. A matching `version.txt` alone cannot prove
    provenance because the artifact producer controls its contents.
-5. In a clean publishing job, check out the reviewed Corp commit by full
-   SHA and place the entire action directory at `.github/actions/publish-worker/`
-   in the workspace. Invoke it with `uses: ./.github/actions/publish-worker`.
+5. In a clean publishing job, call `uses: gkzz/corp/.github/actions/publish-worker@<SHA>`.
+   Pin the action to a reviewed 40-character commit SHA independently of the theme.
    Place `wrangler.jsonc` from a trusted revision at the workspace root.
    Keep the action and
    config out of the artifact. Never load executable code or configuration
@@ -296,8 +295,9 @@ workflow-level cancellation that could interrupt a publishing job.
 Revisions can change while a job waits. After the publishing job starts,
 the action checks the latest revision again just before running Wrangler.
 The PR must remain open and mergeable against `main`. Both the PR head SHA
-and the test merge SHA must match the triggering event. The action stops
-if GitHub is still computing mergeability or the API request fails.
+and the test merge SHA must match the triggering event. While GitHub computes
+mergeability, the action retries twice at five-second intervals. It stops
+if the result remains unknown or the API request fails.
 
 The action accepts only pull request merge refs and pushes to `main`.
 The action does not support `workflow_run`. It downloads from the current

@@ -6,7 +6,7 @@ const { GITHUB_ACTION_PATH, PREVIEW_NAME, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } =
 const wrangler = join(GITHUB_ACTION_PATH, 'node_modules/.bin/wrangler')
 const result = execFileSync(wrangler, [
   'preview', '--config', 'wrangler.jsonc', '--name', PREVIEW_NAME, '--json',
-], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+], { cwd: process.env.GITHUB_WORKSPACE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
 
 function previewURL(urls) {
   if (!Array.isArray(urls)) return

@@ -18,9 +18,11 @@ runs:
   using: composite
   steps:
     - name: Check private caller and deployment configuration
+      id: prepare
       shell: bash
       env:
         PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
       run: |
         if [[ "$PRIVATE_REPOSITORY" != true ]]; then
           echo "::error::Publishing requires a private repository."
@@ -30,10 +32,7 @@ runs:
           pull_request:refs/pull/*/merge|push:refs/heads/main) ;;
           *) echo "::error::Unsupported publishing event or ref"; exit 1 ;;
         esac
-        if [[ ! -f wrangler.jsonc || ! -s wrangler.jsonc || -L wrangler.jsonc ]]; then
-          echo "::error::Expected wrangler.jsonc from a trusted private checkout."
-          exit 1
-        fi
+        bash "$GITHUB_ACTION_PATH/prepare.sh"
 
     - name: Set up Node.js
       uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -44,15 +43,12 @@ runs:
     - name: Set up pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
-        package_json_file: .github/actions/publish-worker/package.json
+        package_json_file: ${{ steps.prepare.outputs.manifest }}
 
     - name: Install Wrangler
       working-directory: ${{ github.action_path }}
       shell: bash
-      env:
-        ARTIFACT_ID: ${{ inputs.artifact-id }}
       run: |
-        [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || { echo "::error::Missing or invalid artifact ID"; exit 1; }
         pnpm install --frozen-lockfile --ignore-scripts
         ./node_modules/.bin/wrangler --version
 
@@ -61,7 +57,7 @@ runs:
       with:
         artifact-ids: ${{ inputs.artifact-id }}
         merge-multiple: true
-        path: exampleSite/public
+        path: ${{ github.workspace }}/exampleSite/public
 
     - name: Verify revision
       shell: bash
@@ -88,4 +84,4 @@ runs:
         CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
       run: |
-        "$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" deploy --config wrangler.jsonc
+        "$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" deploy --config "$GITHUB_WORKSPACE/wrangler.jsonc"

@@ -1,34 +1,40 @@
 #!/usr/bin/env bash
 # Exercise the same entry points used by the composite action, without credentials.
 set -euo pipefail
-action="$PWD/.github/actions/publish-worker"
+source_dir="$PWD/.github/actions/publish-worker"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 unset GH_TOKEN GITHUB_TOKEN CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
-export GITHUB_ACTION_PATH="$PWD" GITHUB_OUTPUT="$PWD/output" GITHUB_STEP_SUMMARY="$PWD/summary"
+action="$work/remote action"
+mkdir -p "$action/node_modules/.bin" "$work/site"
+cp "$source_dir"/{prepare.sh,verify-revision.sh,preview.mjs,package.json,pnpm-lock.yaml} "$action/"
+cd "$work/site"
+export GITHUB_WORKSPACE="$PWD" GITHUB_ACTION_PATH="$action" GITHUB_OUTPUT="$PWD/output" GITHUB_STEP_SUMMARY="$PWD/summary"
 export GITHUB_REPOSITORY=example/site GITHUB_EVENT_NAME=pull_request GITHUB_SHA=merge1
 export PR_NUMBER=17 PR_HEAD_SHA=head1 PREVIEW_NAME=pr-17
-mkdir -p node_modules/.bin exampleSite/public
+mkdir -p exampleSite/public
 printf '%s\n' "$GITHUB_SHA" > exampleSite/public/version.txt
 
 cat > gh <<'MOCK'
 #!/usr/bin/env bash
 set -eu
 case "$*" in
-  'api repos/example/site/pulls/17') echo "$PR_JSON" ;;
+  'api repos/example/site/pulls/17')
+    if [[ -n "${FIRST_PR:-}" && ! -f waits ]]; then echo "$FIRST_PR"; else echo "$PR_JSON"; fi ;;
   'api repos/example/site/git/ref/heads/main --jq .object.sha') echo "$MAIN_SHA" ;;
   *) exit 2 ;;
 esac
 exit "${API_STATUS:-0}"
 MOCK
-cat > node_modules/.bin/wrangler <<'MOCK'
+cat > "$action/node_modules/.bin/wrangler" <<'MOCK'
 #!/usr/bin/env bash
 [[ "$*" == 'preview --config wrangler.jsonc --name pr-17 --json' ]] || exit 2
 printf '%s\n' "$RESPONSE"
 exit "${WRANGLER_STATUS:-0}"
 MOCK
-chmod +x gh node_modules/.bin/wrangler
+printf '#!/bin/bash\necho wait >> waits\n' > sleep
+chmod +x gh sleep "$action/node_modules/.bin/wrangler"
 export PATH="$PWD:$PATH"
 
 reject() {
@@ -41,6 +47,18 @@ reject() {
   echo "Rejected: $label"
 }
 
+export ARTIFACT_ID=42
+echo "{}" > package.json
+ln -s package.json wrangler.jsonc
+reject "symlink config" bash "$action/prepare.sh"
+unlink wrangler.jsonc
+echo "{}" > wrangler.jsonc
+ARTIFACT_ID=bad reject "invalid artifact ID" bash "$action/prepare.sh"
+bash "$action/prepare.sh"
+manifest=$(sed -n "s/^manifest=//p" output)
+[[ "$manifest" -ef "$action/package.json" ]]
+[[ "$(dirname "$manifest")/pnpm-lock.yaml" -ef "$action/pnpm-lock.yaml" ]]
+
 verify=(bash "$action/verify-revision.sh")
 export PR_JSON='{"state":"open","base":{"ref":"main"},"head":{"sha":"head1"},"mergeable":true,"merge_commit_sha":"merge1"}'
 "${verify[@]}"
@@ -48,7 +66,11 @@ echo 'Accepted: current PR'
 PR_HEAD_SHA=old reject 'stale head' "${verify[@]}"
 PR_JSON=$(jq '.merge_commit_sha="merge2"' <<< "$PR_JSON") reject 'same head, stale merge' "${verify[@]}"
 PR_JSON=$(jq '.merge_commit_sha=null' <<< "$PR_JSON") reject 'missing merge SHA' "${verify[@]}"
+FIRST_PR=$(jq '.mergeable=null' <<< "$PR_JSON") "${verify[@]}"
+[[ $(wc -l < waits) == 1 ]]
+: > waits
 PR_JSON=$(jq '.mergeable=null' <<< "$PR_JSON") reject 'pending merge calculation' "${verify[@]}"
+[[ $(wc -l < waits) == 2 ]]
 PR_JSON=$(jq '.mergeable=false' <<< "$PR_JSON") reject 'conflicting PR' "${verify[@]}"
 PR_JSON=$(jq '.state="closed"' <<< "$PR_JSON") reject 'closed PR' "${verify[@]}"
 PR_JSON=$(jq '.base.ref="other"' <<< "$PR_JSON") reject 'retargeted PR' "${verify[@]}"
