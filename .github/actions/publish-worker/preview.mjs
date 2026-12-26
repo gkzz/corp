@@ -17,6 +17,7 @@ function previewURL(urls) {
   }
 }
 
+// Wrangler --json uses preview.urls on stdout. Only the structured output file uses preview_urls.
 const url = previewURL(JSON.parse(result).preview?.urls)
 if (!url) {
   console.error('::error::No valid HTTPS Preview URL returned. Check that Preview URLs are enabled for this Worker.')
