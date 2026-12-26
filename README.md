@@ -23,15 +23,15 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 ### 士業事務所のデモ
 
-`mise run dev:professional` で[架空の行政書士事務所](examples/professional/)を起動し、<http://localhost:1313/professional/> を開きます。相談室の画像は生成AIで作成しました。Hugo が幅640pxと1280pxの WebP を生成し、通常はサイト内から読み込みます。
+`mise run dev:professional` で[架空の行政書士事務所](examples/demo-1/)を起動し、<http://localhost:1313/demo-1/> を開きます。相談室の画像は生成AIで作成しました。Hugo が幅640pxと1280pxの WebP を生成し、通常はサイト内から読み込みます。
 
 Cloudflare R2 から配信する場合は、次の例のように画像の公開先を指定します。
 
 ```bash
-HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/professional mise run build:professional
+HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build:professional
 ```
 
-このコマンドは画像をアップロードしません。サイトの公開前に、`examples/professional/public/img/` の WebP を同じファイル名で R2 の `img/corp/professional/` に配置してください。ローカル配信に戻すには `mise run build:professional` を実行します。
+このコマンドは画像をアップロードしません。サイトの公開前に、`examples/demo-1/public/img/` の WebP を同じファイル名で R2 の `img/corp/demo-1/` に配置してください。ローカル配信に戻すには `mise run build:professional` を実行します。
 
 ## 導入方法
 

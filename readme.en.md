@@ -43,16 +43,16 @@ CI builds and checks the demo without publishing it. The
 
 ### Professional services demo
 
-Run `mise run dev:professional` and open the [fictional administrative scrivener's office](examples/professional/) at <http://localhost:1313/professional/>.
+Run `mise run dev:professional` and open the [fictional administrative scrivener's office](examples/demo-1/) at <http://localhost:1313/demo-1/>.
 Hugo converts the AI-generated office image to 640px and 1280px WebP files. The site serves them locally by default.
 
 To serve the images from Cloudflare R2, set the public image URL when building the demo.
 
 ```bash
-HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/professional mise run build:professional
+HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build:professional
 ```
 
-The build does not upload images. Before publishing, copy the WebP files from `examples/professional/public/img/` to `img/corp/professional/` in R2, keeping their filenames. Run `mise run build:professional` to restore local image URLs.
+The build does not upload images. Before publishing, copy the WebP files from `examples/demo-1/public/img/` to `img/corp/demo-1/` in R2, keeping their filenames. Run `mise run build:professional` to restore local image URLs.
 
 ## Installation
 

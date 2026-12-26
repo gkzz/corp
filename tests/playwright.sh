@@ -17,7 +17,7 @@ docker run --rm --init --network none --shm-size=1g \
   --user "$(id -u):$(id -g)" -e HOME=/tmp -w /work \
   "${mounts[@]}" \
   -v "$PWD/exampleSite/public:/work/exampleSite/public:ro" \
-  -v "$PWD/examples/professional/public:/work/examples/professional/public:ro" \
+  -v "$PWD/examples/demo-1/public:/work/examples/demo-1/public:ro" \
   -v "$PWD/test-results:/work/test-results" \
   "mcr.microsoft.com/playwright:v$version-noble" \
   node tests/node_modules/@playwright/test/cli.js test --config tests/playwright.config.ts "$@"

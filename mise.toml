@@ -14,10 +14,10 @@ hugo --source exampleSite --minify --panicOnWarning
 run = "hugo server --source exampleSite --disableFastRender"
 
 [tasks."build:professional"]
-run = "hugo --source examples/professional --minify --panicOnWarning --cleanDestinationDir"
+run = "hugo --source examples/demo-1 --minify --panicOnWarning --cleanDestinationDir"
 
 [tasks."dev:professional"]
-run = "hugo server --source examples/professional --disableFastRender"
+run = "hugo server --source examples/demo-1 --disableFastRender"
 
 [tasks.check]
 hide = true

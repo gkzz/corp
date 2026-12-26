@@ -4,9 +4,9 @@
 /exampleSite/.hugo_build.lock
 /exampleSite/resources/
 /exampleSite/public/
-/examples/professional/.hugo_build.lock
-/examples/professional/resources/
-/examples/professional/public/
+/examples/demo-1/.hugo_build.lock
+/examples/demo-1/resources/
+/examples/demo-1/public/
 /.playwright-mcp/
 /node_modules/
 /test-results/

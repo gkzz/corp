@@ -1,4 +1,4 @@
-module github.com/gkzz/corp/examples/professional
+module github.com/gkzz/corp/examples/demo-1
 
 go 1.22
 
