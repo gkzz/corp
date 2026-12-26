@@ -1,5 +1,5 @@
 baseURL = "http://localhost:1313/demo-1/"
-title = "木立行政書士事務所"
+title = "福来る行政書士事務所（サンプル）"
 defaultContentLanguage = "ja"
 hasCJKLanguage = true
 disableKinds = ["taxonomy", "term"]
@@ -7,7 +7,7 @@ timeZone = "Asia/Tokyo"
 
 [params]
 design = "grove"
-description = "鎌倉の架空の行政書士事務所を題材にした Corp のデモサイトです。"
+description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
 preview = true
 footerNote = "架空の事務所を用いたデモサイトです"
 privacyPage = "/privacy"

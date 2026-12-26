@@ -26,7 +26,7 @@ export const professional: Site = {
   requiredPages: ['', 'services/', 'about/', 'contact/', 'privacy/'],
   skip: '本文へ',
   navigation: 'メイン',
-  title: '木立行政書士事務所',
+  title: '福来る行政書士事務所（サンプル）',
   cta: ['contact/'],
   noindex: true,
   visual: {

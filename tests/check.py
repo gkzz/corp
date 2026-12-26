@@ -109,5 +109,5 @@ path = "github.com/gkzz/corp"
         raise SystemExit("Missing site title fallback")
     for page in output.rglob("*.html"):
         html = page.read_text()
-        if any(s in html for s in ("noindex", "試験公開", "木立行政書士事務所")):
+        if any(s in html for s in ("noindex", "試験公開", "福来る行政書士事務所（サンプル）")):
             raise SystemExit(f"Demo settings leaked into {page}")

@@ -15,7 +15,8 @@
 }
 
 .brand {
-  font-size: clamp(1.15rem, 4.9vw, 1.45rem);
+  font-size: clamp(.875rem, 4.3vw, 1.45rem);
+  letter-spacing: .02em;
 }
 
 .main-nav .cta, .button {
