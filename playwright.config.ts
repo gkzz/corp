@@ -14,6 +14,7 @@ export default defineConfig({
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
     screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
   },
   expect: {
     toHaveScreenshot: { animations: 'disabled', maxDiffPixels: 0 },

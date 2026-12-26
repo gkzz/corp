@@ -12,11 +12,8 @@ hugo --source exampleSite --minify --panicOnWarning
 run = "hugo server --source exampleSite --disableFastRender"
 
 [tasks.check]
-depends = ["build"]
-run = """
-hugo version | grep -F '+extended'
-python3 tests/check.py
-"""
+depends = ["test:prepare"]
+run = "hugo version | grep -F '+extended'"
 
 [tasks.worker-pnpm]
 hide = true
@@ -66,3 +63,18 @@ run = "bash tests/playwright.sh"
 [tasks."test:visual:update"]
 depends = ["test:prepare"]
 run = "bash tests/playwright.sh visual --update-snapshots=changed"
+
+[tasks."test:integration"]
+depends = ["test:prepare"]
+run = "bash tests/playwright.sh tests/integration/"
+
+[tasks."test:e2e"]
+depends = ["test:prepare"]
+run = "bash tests/playwright.sh tests/e2e/"
+
+[tasks."test:visual"]
+depends = ["test:prepare"]
+run = "bash tests/playwright.sh tests/visual/"
+
+[tasks.test]
+depends = ["check", "test:browser"]

@@ -14,10 +14,13 @@ concurrency:
 
 jobs:
   check:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install mise tools
         uses: jdx/mise-action@v5.7.0
@@ -48,7 +51,7 @@ jobs:
       - name: Install Playwright Test
         run: mise run test:install
 
-      - name: Check the demo and consumer in Chromium
+      - name: Run integration, E2E and visual tests in Chromium
         run: mise run test:browser
 
       - name: Save Playwright diagnostics

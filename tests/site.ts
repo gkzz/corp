@@ -10,31 +10,36 @@ type Site = {
   requiredPages: string[]
   skip: string
   navigation: string
+  title: string
   cta: string[]
   noindex: boolean
   visual: Record<string, number[]>
-} & ({ role: 'demo' } | { role: 'consumer', title: string })
+  role: 'demo' | 'consumer'
+}
 
 const corporatePages = ['', 'about/', 'services/', 'news/', 'news/preview/', 'contact/', 'privacy/']
 
-export const sites: Site[] = [
-  {
-    id: 'corporate',
-    role: 'demo',
-    baseURL: 'http://localhost:1313/corp/',
-    root: 'exampleSite/public',
-    locale: 'ja-JP',
-    requiredPages: corporatePages,
-    skip: '本文へ',
-    navigation: 'メイン',
-    cta: ['contact/'],
-    noindex: true,
-    visual: {
-      ...Object.fromEntries(corporatePages.map(path => [path, [375, 1280]])),
-      'about/': [375, 608, 1280],
-      'services/': [375, 864, 1280],
-    },
+export const corporate: Site = {
+  id: 'corporate',
+  role: 'demo',
+  baseURL: 'http://localhost:1313/corp/',
+  root: 'exampleSite/public',
+  locale: 'ja-JP',
+  requiredPages: corporatePages,
+  skip: '本文へ',
+  navigation: 'メイン',
+  title: 'Corp',
+  cta: ['contact/'],
+  noindex: true,
+  visual: {
+    ...Object.fromEntries(corporatePages.map(path => [path, [375, 1280]])),
+    'about/': [375, 608, 1280],
+    'services/': [375, 864, 1280],
   },
+}
+
+export const sites: Site[] = [
+  corporate,
   {
     id: 'consumer',
     role: 'consumer',
@@ -44,9 +49,9 @@ export const sites: Site[] = [
     requiredPages: ['', 'post/', 'categories/', 'tags/', 'tags/test/', 'news/', 'news/新着/'],
     skip: 'Skip to main content',
     navigation: 'Main',
-    cta: [],
     noindex: false,
     title: 'Acme',
+    cta: [],
     visual: {},
   },
 ]

@@ -93,7 +93,7 @@ choose how much to keep.
 
 ## Development
 
-Install [mise](https://mise.jdx.dev/) and Python 3.9+.
+Install [mise](https://mise.jdx.dev/).
 Mise manages the pinned versions of Hugo Extended and Go.
 
 ```sh
@@ -104,29 +104,44 @@ mise run check
 ```
 
 The demo's `go.mod` points to the repository root. Each build replaces
-`exampleSite/public/`. The check builds the demo and a temporary consumer,
-then verifies pages, internal links, CSS and subpath URLs.
+`exampleSite/public/`. The `check` job runs `mise run check` to verify Hugo
+Extended and build both the demo and the independent English Hugo Modules
+[consumer](tests/fixtures/consumer/) with warnings treated as errors.
+These commands require no Node.js, Python, Docker or browser.
 
 ### Browser tests
 
-The separate `browser` CI job runs Chromium against local builds of the
-Japanese demo and an English site that imports Corp as a Hugo module.
-To reproduce it, start Docker and run these commands from the repository root.
+Start Docker and run the same commands as the `browser` CI job from the
+repository root. Run the install step again after dependency updates.
 
 ```sh
 mise run test:install
 mise run test:browser
 ```
 
-The install task uses the lockfile in `tests/`. Docker pulls the matching
-Playwright image on first use. The container runs without network access
-and reads the built files and screenshot baselines from read-only mounts.
-The integration tests check keyboard navigation, canonical URLs, links
-and styles at 320 px. Screenshots cover the demo at 375 and 1280 px,
-plus the company page at 608 px and services at 864 px.
+| Command | Coverage |
+| --- | --- |
+| `mise run test:integration` | Both sites at 320 px, including page inventory, internal links, subpaths, CSS, translations, theme defaults and horizontal overflow |
+| `mise run test:e2e` | Mobile navigation, skip links, keyboard focus and the path from services to contact |
+| `mise run test:visual` | Demo screenshots at 375 and 1280 px, plus company at 608 px and services at 864 px |
+| `mise run test:browser` | All three suites in one Chromium container |
+| `mise run test` | Build checks and all browser tests, sharing one build per site |
 
-Inspect failures in `test-results/playwright/` before the next run or
-download the CI artifact within one day. For intentional layout changes,
+Only `test:install` needs the task-specific Node.js and pnpm versions.
+It installs Playwright Test with the frozen [tests lockfile](tests/pnpm-lock.yaml).
+The Docker tag comes from the pinned `@playwright/test` version in
+[tests/package.json](tests/package.json). Renovate can update that dependency
+independently of the optional Playwright MCP package at the repository root.
+CI does not install or run MCP.
+
+Docker pulls the image on first use. During tests, Chromium has no external
+network access. Playwright serves requests from read-only build outputs.
+Normal runs also mount the screenshot baselines read-only.
+
+Inspect screenshots, visual diffs and `trace.zip` in `test-results/playwright/`
+before the next run or download the CI artifact within one day. Open the
+trace in [Trace Viewer](https://trace.playwright.dev/) to inspect the
+actions and DOM snapshots leading up to a failure. For intentional layout changes,
 run `mise run test:visual:update`, review each changed PNG in
 `tests/visual/snapshots/<site-id>/`, then rerun `mise run test:browser`.
 
