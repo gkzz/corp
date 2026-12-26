@@ -159,10 +159,10 @@ pnpm exec playwright-mcp install-browser chromium
 
 このリポジトリでは[公開用 Action](.github/actions/publish-worker/action.yml) を保守します。呼び出し元の非公開リポジトリでワークフロー、ステージングと本番の設定、認証情報を管理してください。
 
-入力は同じワークフロー実行で作成した成果物の数値 ID `artifact-id` と、公開先の Cloudflare の `account-id`、`api-token` です。`url` は PR のプレビュー時だけ出力されます。
+入力はビルド実行で作成した成果物の数値 ID `artifact-id` と、公開先の Cloudflare の `account-id`、`api-token` です。`url` は PR のプレビュー時だけ出力されます。
 
-1. 呼び出し元で Corp のリビジョンを固定し、デモをビルドして検証します。固定したリビジョンはビルド記録に残します。
-2. 公開先の URL で `mise run build` を実行して成果物を検証した後、呼び出し元の `GITHUB_SHA` の全桁と末尾の LF 1文字を `exampleSite/public/version.txt` に書き込みます。ビルドは出力先を作り直すため、先に書いたファイルは残りません。`main` への push ではそのコミット、PR ではテスト用マージコミットの SHA を使います。
+1. 呼び出し元で Corp のコミット SHA を固定し、ビルド記録に残します。
+2. 公開先の URL で `mise run build` を実行して成果物を検証した後、ビルド時の `GITHUB_SHA` の全桁と末尾の LF 1文字を `exampleSite/public/version.txt` に書き込みます。ビルドは出力先を作り直すため、先に書いたファイルは残りません。`main` への push ではそのコミット、PR ではテスト用マージコミットの SHA を使います。
 3. `exampleSite/public/` の中身をアップロードします。成果物の直下に `index.html`、`version.txt`、`news/` などが並ぶ構成にします。Action はこの成果物を `exampleSite/public/` に展開します。
 4. 認証情報を渡す前に、成果物の ID が想定したリポジトリ、ワークフロー実行、成功したビルドジョブ、リビジョンに対応することを確認します。`version.txt` は作成者が変更できるため、これだけでは出所を確認できません。
 5. クリーンな公開ジョブで、信頼できるリビジョンの `wrangler.jsonc` を作業領域のルートに置きます。`uses: gkzz/corp/.github/actions/publish-worker@<SHA>` の SHA には、テーマとは独立にレビューした40桁のコミット SHA を指定します。Action と設定は成果物に含めず、認証情報を扱うジョブでは PR 由来のコードや設定を読み込まないでください。
@@ -177,7 +177,7 @@ PR と本番は同じ Worker を使います。`wrangler.jsonc` のトップレ�
 
 ```yaml
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('corp-preview-{0}', github.event.pull_request.number) || 'corp-production' }}
+  group: ${{ github.event_name != 'push' && format('corp-preview-{0}', github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number) || 'corp-production' }}
   cancel-in-progress: false
 ```
 
@@ -185,9 +185,11 @@ concurrency:
 
 公開ジョブの待機中に新しいコミットが追加されることもあります。ジョブの開始後、Action は Wrangler を実行する直前に最新の状態を再確認します。
 
-Preview の更新には、PR が開いていて `main` へマージできることが必要です。PR の先端 SHA とテスト用マージコミットの SHA は、それぞれイベント時の値と一致する必要があります。マージ可否の計算中は5秒間隔で最大2回再取得します。未確定のままの場合や API エラー時は公開しません。
+Preview の更新には、PR が開いていて `main` へマージできることが必要です。PR の先端 SHA とテスト用マージコミットの SHA は、それぞれビルド元の先端 SHA と成果物の `version.txt` に一致する必要があります。マージ可否の計算中は5秒間隔で最大2回再取得します。未確定のままの場合や API エラー時は公開しません。
 
-対象は PR のマージ用 ref と `main` への push に限られます。`workflow_run` には対応していません。同じ実行の成果物にある `version.txt` とイベントの `GITHUB_SHA` を照合し、本番公開時には対象コミットが引き続き `main` の先頭であることも確認します。
+PR の公開には、保護した `main` 上の `workflow_run` と GitHub ホストの Ubuntu ランナーを推奨します。両環境の公開元を `main` に制限します。呼び出し元でビルドのワークフローパスと実行回を確認し、`actions: read` を付与します。Action は同じリポジトリの PR が1件だけ紐づく成功した実行から成果物を取得します。PR のコードは公開ジョブで実行しません。
+
+従来の PR マージ用 ref と `main` への push では同じ実行の成果物を使い、ビルド時の SHA と照合します。本番では `main` の先頭も確認します。
 
 ## ライセンス
 

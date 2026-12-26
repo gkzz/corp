@@ -1,16 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-printf '%s\n' "$GITHUB_SHA" | cmp - "$GITHUB_WORKSPACE/exampleSite/public/version.txt"
+marker="$GITHUB_WORKSPACE/exampleSite/public/version.txt"
+revision="$GITHUB_SHA"
+if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+  # GITHUB_SHA belongs to the publisher. Check the build marker against the live PR below.
+  IFS= read -r revision < "$marker"
+  [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+fi
+printf '%s\n' "$revision" | cmp - "$marker"
 case "$GITHUB_EVENT_NAME" in
-  pull_request)
+  pull_request|workflow_run)
     # A base update can change the test merge without changing the PR head.
     for attempt in 1 2 3; do
       pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
       jq -e --arg head "$PR_HEAD_SHA" '
         .state == "open" and .base.ref == "main" and .head.sha == $head
       ' <<< "$pr" >/dev/null || break
-      if jq -e --arg merge "$GITHUB_SHA" '.mergeable == true and .merge_commit_sha == $merge' <<< "$pr" >/dev/null; then
+      if jq -e --arg merge "$revision" '.mergeable == true and .merge_commit_sha == $merge' <<< "$pr" >/dev/null; then
         exit 0
       fi
       jq -e 'has("mergeable") and .mergeable == null' <<< "$pr" >/dev/null || break

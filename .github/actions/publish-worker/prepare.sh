@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+  jq -e '
+    .action == "completed" and
+    (.repository.id as $repo | .workflow_run |
+      .event == "pull_request" and .conclusion == "success" and
+      .head_repository.id == $repo and .actor.login != "dependabot[bot]" and
+      (.pull_requests | length) == 1 and .pull_requests[0].base.ref == "main" and
+      .pull_requests[0].head.sha == .head_sha)
+  ' "$GITHUB_EVENT_PATH" >/dev/null || { echo "::error::Invalid Preview build run"; exit 1; }
+fi
+
 config="$GITHUB_WORKSPACE/wrangler.jsonc"
 if [[ ! -f "$config" || ! -s "$config" || -L "$config" ]]; then
   echo "::error::Expected wrangler.jsonc from a trusted private checkout."

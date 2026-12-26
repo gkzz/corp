@@ -85,6 +85,32 @@ PR_JSON=$(jq '.state="closed"' <<< "$PR_JSON") reject 'closed PR' "${verify[@]}"
 PR_JSON=$(jq '.base.ref="other"' <<< "$PR_JSON") reject 'retargeted PR' "${verify[@]}"
 API_STATUS=1 reject 'API error despite valid JSON' "${verify[@]}"
 
+(
+  export GITHUB_EVENT_NAME=workflow_run GITHUB_EVENT_PATH="$PWD/event.json"
+  export GITHUB_SHA=publisher
+  event='{"action":"completed","repository":{"id":1},"workflow_run":{
+    "event":"pull_request","conclusion":"success","actor":{"login":"author"},
+    "head_repository":{"id":1},"head_sha":"head1",
+    "pull_requests":[{"number":17,"head":{"sha":"head1"},"base":{"ref":"main"}}]}}'
+  echo "$event" > event.json
+  bash "$action/prepare.sh"
+  for change in '.conclusion="failure"' '.event="push"' '.head_repository.id=2' \
+    '.actor.login="dependabot[bot]"' '.pull_requests=[]' '.pull_requests += .pull_requests' \
+    '.pull_requests[0].base.ref="other"' '.head_sha="old"'; do
+    jq ".workflow_run |= ($change)" <<< "$event" > event.json
+    reject "$change" bash "$action/prepare.sh"
+  done
+  merge=0123456789abcdef0123456789abcdef01234567
+  printf '%s\n' "$merge" > exampleSite/public/version.txt
+  PR_JSON=$(jq --arg sha "$merge" '.merge_commit_sha=$sha' <<< "$PR_JSON")
+  "${verify[@]}"
+  PR_HEAD_SHA=old reject 'stale source run head' "${verify[@]}"
+  printf '%040d\n' 0 > exampleSite/public/version.txt
+  reject 'stale source run merge' "${verify[@]}"
+  printf '%s\nextra\n' "$merge" > exampleSite/public/version.txt
+  reject 'multiline marker' "${verify[@]}"
+)
+printf '%s\n' "$GITHUB_SHA" > exampleSite/public/version.txt
 export GITHUB_EVENT_NAME=push MAIN_SHA="$GITHUB_SHA"
 "${verify[@]}"
 echo 'Accepted: current main'
