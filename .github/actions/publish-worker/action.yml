@@ -27,12 +27,11 @@ runs:
           exit 1
         fi
         case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
-          pull_request:refs/pull/*/merge) config=wrangler.staging.jsonc ;;
-          push:refs/heads/main) config=wrangler.jsonc ;;
+          pull_request:refs/pull/*/merge|push:refs/heads/main) ;;
           *) echo "::error::Unsupported publishing event or ref"; exit 1 ;;
         esac
-        if [[ ! -s "$config" || -L "$config" ]]; then
-          echo "::error::Expected $config from a trusted private checkout."
+        if [[ ! -f wrangler.jsonc || ! -s wrangler.jsonc || -L wrangler.jsonc ]]; then
+          echo "::error::Expected wrangler.jsonc from a trusted private checkout."
           exit 1
         fi
 
@@ -68,9 +67,19 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       run: |
         printf '%s\n' "$GITHUB_SHA" | cmp - exampleSite/public/version.txt
-        if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+        if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+          # GITHUB_SHA identifies the test merge, not the PR head.
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if ! jq -e --arg head "$PR_HEAD_SHA" \
+            '.state == "open" and .base.ref == "main" and .head.sha == $head' <<< "$pr" >/dev/null; then
+            echo "::error::PR #$PR_NUMBER is closed, retargeted or out of date. Refusing to update its Preview."
+            exit 1
+          fi
+        else
           head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
           if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
             echo "::error::main now points to $head_sha. Refusing to deploy $GITHUB_SHA."
@@ -87,8 +96,11 @@ runs:
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
         PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
       run: |
-        result=$("$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" preview --config wrangler.staging.jsonc --name "$PREVIEW_NAME" --json)
-        url=$(jq -er '.preview.urls[0]' <<< "$result")
+        result=$("$GITHUB_ACTION_PATH/node_modules/.bin/wrangler" preview --config wrangler.jsonc --name "$PREVIEW_NAME" --json)
+        if ! url=$(jq -er '.preview.urls[0] | strings | select(startswith("https://"))' <<< "$result"); then
+          echo "::error::No Preview URL returned. Check that Preview URLs are enabled for this Worker."
+          exit 1
+        fi
         echo "url=$url" >> "$GITHUB_OUTPUT"
         echo "[Open $PREVIEW_NAME]($url)" >> "$GITHUB_STEP_SUMMARY"
 
