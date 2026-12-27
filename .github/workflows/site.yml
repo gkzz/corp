@@ -33,7 +33,7 @@ jobs:
       - name: Build and verify publishing compatibility
         run: mise run check
 
-      - name: Check demo output recovery and locking
+      - name: Check demo quality, output recovery and locking
         run: mise run test:demo-output
 
       - name: Verify static demo output

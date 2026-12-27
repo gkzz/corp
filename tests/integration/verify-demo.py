@@ -1,24 +1,33 @@
 """Verify generated demo pages before replacing dist/."""
 
-import fcntl
-import os
-import signal
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from shutil import rmtree
-from subprocess import run
-from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 
-class Homepage(HTMLParser):
-    def __init__(self):
+class Page(HTMLParser):
+    def __init__(self, path):
         super().__init__()
+        self.path = path
         self.canonical = []
         self.styles = []
         self.robots = set()
 
     def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if not value:
+                continue
+            if key in {"srcset", "imagesrcset"}:
+                urls = [part.split()[0] for part in value.split(",") if part.strip()]
+            elif key in {"href", "src", "action", "formaction", "poster", "cite", "xlink:href"}:
+                urls = [value]
+            else:
+                continue
+            for url in urls:
+                host = (urlsplit(url.strip()).hostname or "").rstrip(".")
+                if host == "localhost" or host.endswith(".localhost"):
+                    raise SystemExit(f"Local preview URL in {self.path} ({key})")
         values = {key: value or "" for key, value in attrs}
         if tag == "link":
             rel = values.get("rel", "").lower().split()
@@ -28,6 +37,10 @@ class Homepage(HTMLParser):
                 self.styles.append(values.get("href", ""))
         if tag == "meta" and values.get("name", "").lower() == "robots":
             self.robots.update(values.get("content", "").lower().replace(",", " ").split())
+
+    def parse(self):
+        self.feed(self.path.read_text(encoding="utf-8"))
+        self.close()
 
 
 def require_file(path):
@@ -46,15 +59,14 @@ def verify(root, url):
         if path.is_symlink():
             raise SystemExit(f"Unexpected symlink: {path}")
         if path.suffix.lower() == ".html" and path.is_file():
-            if b"localhost" in path.read_bytes().lower():
-                raise SystemExit(f"Local preview URL in {path}")
+            if path != root / "index.html":
+                Page(path).parse()
 
     home = root / "index.html"
     require_file(home)
     require_file(root / "contact/index.html")
-    page = Homepage()
-    page.feed(home.read_text(encoding="utf-8"))
-    page.close()
+    page = Page(home)
+    page.parse()
     if page.canonical != [url]:
         raise SystemExit(f"Expected one homepage canonical URL matching {url}")
     if "noindex" not in page.robots:
@@ -74,52 +86,5 @@ def verify(root, url):
         require_file(path)
 
 
-def interrupted(signum, frame):
-    raise SystemExit(128 + signum)
-
-
-def install(stage, output, backup):
-    try:
-        if output.exists():
-            output.rename(backup)
-        stage.rename(output)
-    finally:
-        if backup.exists() and not output.exists():
-            backup.rename(output)
-
-
-def main():
-    base = os.environ.get("HUGO_BASEURL")
-    if not base:
-        raise SystemExit("Set HUGO_BASEURL to the public site URL")
-    root = Path.cwd()
-    signal.signal(signal.SIGTERM, interrupted)
-    lock = os.open(root, os.O_RDONLY)
-    try:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise SystemExit("Another demo build is running")
-        output = root / "dist"
-        backup = root / ".dist.previous"
-        if any(p.is_symlink() or (p.exists() and not p.is_dir()) for p in (output, backup)):
-            raise SystemExit("Expected plain directories for dist and .dist.previous")
-        if backup.exists():
-            if output.exists():
-                raise SystemExit("Inspect dist and .dist.previous before rebuilding")
-            backup.rename(output)
-        with TemporaryDirectory(dir=root, prefix=".demo.") as temp:
-            stage = Path(temp)
-            run(["hugo", "--source", "examples/demo-1", "--destination", temp,
-                 "--minify", "--panicOnWarning"], check=True)
-            verify(stage, base)
-            stage.chmod(0o755)
-            install(stage, output, backup)
-            if backup.exists():
-                rmtree(backup)
-    finally:
-        os.close(lock)
-
-
 if __name__ == "__main__":
-    main()
+    verify(Path(sys.argv[1]), sys.argv[2])

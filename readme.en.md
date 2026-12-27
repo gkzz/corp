@@ -158,7 +158,9 @@ During the publishing migration, the `build` job runs `mise run check`. This tas
 
 ### Static output
 
-Run `HUGO_BASEURL=https://example.org/ mise run build:demo` with a trailing slash on the URL. CI also runs this command. Python 3.9+ on Unix checks the home and contact pages, CSS paths, canonical URL, noindex and localhost references in HTML. Success replaces `dist/` at the repository root. A failed build or check exits nonzero. Discard any previous output in that case.
+Run `HUGO_BASEURL=https://example.org/ mise run build:demo` with a trailing slash on the URL. CI also runs this command. Python 3.9+ on Unix checks the home and contact pages, CSS paths, canonical URL, noindex and HTML URL attributes that point to localhost. Success replaces `dist/` at the repository root. A failed build or check exits nonzero. Discard any previous output in that case.
+
+If both `dist/` and `.dist.previous/` remain after an interruption, the next build stops. Wait for other builds to finish and inspect both directories. Move `.dist.previous/` outside the workspace and rerun the build.
 
 ### Tests
 
