@@ -1,5 +1,7 @@
 /public/
 /dist/
+/.dist.previous/
+/.demo.*/
 /resources/
 /.hugo_build.lock
 /examples/*/.hugo_build.lock

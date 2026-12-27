@@ -54,13 +54,10 @@ run = "bash tests/playwright.sh tests/visual/"
 description = "Build and verify static demo files in dist/"
 run = """
 set -eu
-: "${HUGO_BASEURL:?Set HUGO_BASEURL to the public site URL}"
 hugo version | grep -F '+extended'
-stage=$(mktemp -d "$PWD/.demo.XXXXXXXX")
-trap 'rm -rf -- "$stage"' EXIT
-hugo --source examples/demo-1 --destination "$stage" --minify --panicOnWarning
-python3 -I tests/integration/verify-demo.py "$stage" "$HUGO_BASEURL"
-chmod 755 "$stage"
-rm -rf -- dist
-mv "$stage" dist
+python3 -I tests/integration/verify-demo.py
 """
+
+[tasks."test:demo-output"]
+description = "Check replacement failure and concurrent demo builds"
+run = "python3 -I tests/integration/demo-output.py"

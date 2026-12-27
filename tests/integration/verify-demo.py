@@ -1,8 +1,13 @@
 """Verify generated demo pages before replacing dist/."""
 
-import sys
+import fcntl
+import os
+import signal
 from html.parser import HTMLParser
 from pathlib import Path
+from shutil import rmtree
+from subprocess import run
+from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 
@@ -69,5 +74,52 @@ def verify(root, url):
         require_file(path)
 
 
+def interrupted(signum, frame):
+    raise SystemExit(128 + signum)
+
+
+def install(stage, output, backup):
+    try:
+        if output.exists():
+            output.rename(backup)
+        stage.rename(output)
+    finally:
+        if backup.exists() and not output.exists():
+            backup.rename(output)
+
+
+def main():
+    base = os.environ.get("HUGO_BASEURL")
+    if not base:
+        raise SystemExit("Set HUGO_BASEURL to the public site URL")
+    root = Path.cwd()
+    signal.signal(signal.SIGTERM, interrupted)
+    lock = os.open(root, os.O_RDONLY)
+    try:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("Another demo build is running")
+        output = root / "dist"
+        backup = root / ".dist.previous"
+        if any(p.is_symlink() or (p.exists() and not p.is_dir()) for p in (output, backup)):
+            raise SystemExit("Expected plain directories for dist and .dist.previous")
+        if backup.exists():
+            if output.exists():
+                raise SystemExit("Inspect dist and .dist.previous before rebuilding")
+            backup.rename(output)
+        with TemporaryDirectory(dir=root, prefix=".demo.") as temp:
+            stage = Path(temp)
+            run(["hugo", "--source", "examples/demo-1", "--destination", temp,
+                 "--minify", "--panicOnWarning"], check=True)
+            verify(stage, base)
+            stage.chmod(0o755)
+            install(stage, output, backup)
+            if backup.exists():
+                rmtree(backup)
+    finally:
+        os.close(lock)
+
+
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]), sys.argv[2])
+    main()

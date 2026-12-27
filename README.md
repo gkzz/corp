@@ -25,13 +25,13 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 相談室の画像は生成AIで作成しました。Hugo が幅640pxと1280pxの WebP を生成し、通常はサイト内から読み込みます。
 
-外部ストレージ から配信する場合は、次の例のように画像の公開先を指定します。
+外部ストレージから配信する場合は、次の例のように画像の公開先を指定します。
 
 ```bash
 HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 ```
 
-このコマンドは画像をアップロードしません。サイトの公開前に、`examples/demo-1/public/img/` の WebP を同じファイル名で R2 の `img/corp/demo-1/` に配置してください。ローカル配信に戻すには `mise run build` を実行します。
+このコマンドは画像をアップロードしません。サイトの公開前に、`examples/demo-1/public/img/` の WebP を指定した公開 URL に対応する場所へ同じファイル名で配置してください。ローカル配信に戻すには `mise run build` を実行します。
 
 ## 導入方法
 
@@ -127,7 +127,7 @@ mise run test
 
 `HUGO_BASEURL=https://example.org/ mise run build:demo` で配信用のデモを生成します。URL の末尾には `/` が必要です。CI でもこのコマンドを実行します。
 
-Python 3.9 以降でトップページと問い合わせページ、CSS の参照先、canonical、noindex、HTML への localhost の混入を検査します。成功するとリポジトリ直下の `dist/` を置き換えます。ビルドや検査に失敗すると非ゼロで終了するため、以前の出力が残っていても使用しないでください。
+Unix 系環境の Python 3.9 以降でトップページと問い合わせページ、CSS の参照先、canonical、noindex、HTML への localhost の混入を検査します。成功するとリポジトリ直下の `dist/` を置き換えます。ビルドや検査に失敗すると非ゼロで終了するため、以前の出力が残っていても使用しないでください。
 
 ### テスト
 
