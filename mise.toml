@@ -3,7 +3,13 @@ hugo-extended = "0.165.0"
 go = "1.26.0"
 
 [tasks.build]
-run = "bash scripts/hugo-demo.sh"
+description = "Build the Hugo demo site in dist/"
+run = '''
+set -eu
+hugo version | grep -F '+extended'
+rm -rf -- "$PWD/dist"
+hugo --source examples/demo-1 --destination "$PWD/dist" --minify --panicOnWarning
+'''
 
 [tasks.dev]
 run = "hugo server --source examples/demo-1 --disableFastRender"
@@ -44,11 +50,3 @@ run = "bash tests/playwright.sh tests/e2e/"
 [tasks."test:visual"]
 depends = ["test:prepare"]
 run = "bash tests/playwright.sh tests/visual/"
-
-[tasks."build:demo"]
-description = "Build and verify static demo files in dist/"
-run = "python3 -I scripts/build-demo.py"
-
-[tasks."test:demo-output"]
-description = "Check demo quality, output recovery and locking"
-run = "python3 -I tests/integration/demo-output.py"

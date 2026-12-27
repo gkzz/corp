@@ -29,17 +29,8 @@ jobs:
           install: true
           cache: true
 
-      # Switch back to mise run build and remove the Python check once corp-private migrates.
-      - name: Build and verify publishing compatibility
+      - name: Build the demo and check theme compatibility
         run: mise run check
-
-      - name: Check demo quality, output recovery and locking
-        run: mise run test:demo-output
-
-      - name: Verify static demo output
-        env:
-          HUGO_BASEURL: https://example.org/
-        run: mise run build:demo
 
   test:
     name: ${{ matrix.suite }}

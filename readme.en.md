@@ -51,7 +51,7 @@ To serve the images from external storage, set the public image URL when buildin
 HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 ```
 
-The build does not upload images. Before publishing, copy the WebP files from `examples/demo-1/public/img/` to the storage location matching the public image URL, keeping their filenames. Run `mise run build` to restore local image URLs.
+The build does not upload images. Before publishing, copy the WebP files from `dist/img/` to the storage location matching the public image URL, keeping their filenames. Run `mise run build` to restore local image URLs.
 
 ## Installation
 
@@ -142,7 +142,7 @@ mise run test
 ```
 
 [mise.toml](mise.toml) pins Hugo Extended and Go. `mise run build` verifies
-Hugo Extended and builds the demo in `examples/demo-1/public/` with warnings
+Hugo Extended and builds the demo in `dist/` at the repository root with warnings
 treated as errors. `mise run test` prepares the demo and the independent
 English Hugo Modules [consumer](tests/fixtures/consumer/), installs the pinned
 test dependencies when needed, and runs all test suites. The development and
@@ -154,13 +154,13 @@ as separate checks. The three Playwright suites run independently, so a
 failure identifies its test category and does not hide the results of the
 other suites.
 
-During the publishing migration, the `build` job runs `mise run check`. This task builds the demo once via `build` and runs the legacy [Python checks](tests/check.py) with Python 3.9 or later. The Playwright suites run separately.
+The `build` job runs `mise run check` to build the demo and check theme compatibility.
 
-### Static output
+### Publishing the demo
 
-Run `HUGO_BASEURL=https://example.org/ mise run build:demo` with a trailing slash on the URL. CI also runs this command. Python 3.9+ on Unix checks the home and contact pages, CSS paths, canonical URL, noindex and HTML URL attributes that point to localhost. Success replaces `dist/` at the repository root. A failed build or check exits nonzero. Discard any previous output in that case.
+Run `HUGO_BASEURL=https://example.org/ mise run build` to set the public URL. Without this override, Hugo uses the demo’s configured `baseURL`.
 
-If both `dist/` and `.dist.previous/` remain after an interruption, the next build stops. Wait for other builds to finish and inspect both directories. Move `.dist.previous/` outside the workspace and rerun the build.
+Each build recreates `dist/`. Deploy its contents only after a successful build. You manage deployment in your own workflow. If you used the retired `publish-worker` action, replace that step with one that uploads the contents of `dist/` to your hosting provider.
 
 ### Tests
 

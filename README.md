@@ -31,7 +31,7 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 ```
 
-このコマンドは画像をアップロードしません。サイトの公開前に、`examples/demo-1/public/img/` の WebP を指定した公開 URL に対応する場所へ同じファイル名で配置してください。ローカル配信に戻すには `mise run build` を実行します。
+このコマンドは画像をアップロードしません。サイトの公開前に、`dist/img/` の WebP を指定した公開 URL に対応する場所へ同じファイル名で配置してください。ローカル配信に戻すには `mise run build` を実行します。
 
 ## 導入方法
 
@@ -116,20 +116,18 @@ mise run test
 
 - `mise install` で [mise.toml](mise.toml) に指定した Hugo Extended と Go を導入します。
 - `mise run dev` で [デモ](http://localhost:1313/demo-1/)をプレビューします。
-- `mise run build` は Hugo Extended を確認し、デモを `examples/demo-1/public/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
+- `mise run build` は Hugo Extended を確認し、デモサイトをリポジトリ直下の `dist/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
 - `mise run test` はテスト依存関係を自動で準備し、デモと[英語の検証用サイト](tests/fixtures/consumer/)をビルドして全テストを実行します。英語のサイトでは、Hugo Modules 経由でテーマを利用したときの既定値や、デモの設定が混入していないことを確認します。
 
 [Site ワークフロー](.github/workflows/site.yml)では、`main` 向けの PR に `build`、`integration`、`e2e`、`visual`、`vee-diff` の5件を実行します。3種類のテストはそれぞれ独立して実行します。
 
-公開処理の移行が完了するまで、CI の `build` ジョブでは `mise run check` を実行します。このタスクは依存先の `build` でデモを一度だけビルドし、Python 3.9 以降で[既存の HTML 検査](tests/check.py)を実行します。
+CI の `build` ジョブは `mise run check` でデモをビルドし、テーマの互換性を確認します。
 
-### 静的ファイルの出力
+### デモの公開
 
-`HUGO_BASEURL=https://example.org/ mise run build:demo` で配信用のデモを生成します。URL の末尾には `/` が必要です。CI でもこのコマンドを実行します。
+公開先の URL を指定するには、`HUGO_BASEURL=https://example.org/ mise run build` を実行します。指定を省略すると、デモの設定にある `baseURL` を使います。
 
-Unix 系環境の Python 3.9 以降でトップページと問い合わせページ、CSS の参照先、canonical、noindex、HTML の URL 属性にある localhost への参照を検査します。成功するとリポジトリ直下の `dist/` を置き換えます。ビルドや検査に失敗すると非ゼロで終了するため、以前の出力が残っていても使用しないでください。
-
-ビルドの中断などで `dist/` と `.dist.previous/` が両方残ると、次のビルドは停止します。他のビルドが終了したことを確認し、両方の内容を確認してください。旧出力の `.dist.previous/` を作業ディレクトリの外に退避し、同じコマンドを再実行します。
+ビルドごとに `dist/` を作り直します。ビルドが成功した場合だけ、その内容を配信してください。デプロイ方法は利用者が管理します。廃止した `publish-worker` を使っていた場合は、ワークフローから該当ステップを削除し、`dist/` の内容を公開先へアップロードしてください。
 
 ### テスト
 
