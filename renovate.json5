@@ -4,7 +4,8 @@
     "github>gkzz/renovate-config",
     "github>gkzz/renovate-config:node-preset.json5",
     "github>gkzz/renovate-config:go-preset.json5",
-    "github>gkzz/renovate-config:actions-lock.json5"
+    "github>gkzz/renovate-config:actions-lock.json5",
+    "github>gkzz/renovate-config:vee-shared.json5"
   ],
   "packageRules": [
     {
