@@ -41,7 +41,7 @@ Both `mise run check` and `mise run test` recreate `dist/`. Run the build for de
 
 Run `HUGO_BASEURL=https://example.org/ mise run build` to set the public URL. Without this override, Hugo uses the demo’s configured `baseURL`.
 
-Deploy the contents of `dist/` only if the final build succeeds. You manage deployment in your own workflow. If you used the retired `publish-worker` action, replace that step with one that uploads the contents of `dist/` to your hosting provider.
+Deploy the contents of `dist/` only if the final build succeeds. You manage deployment in your own workflow.
 
 ## Tests
 

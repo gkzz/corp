@@ -17,7 +17,7 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 ## デモ
 
-[![Corp Demo](docs/corp-demo-15s.gif)](docs/corp-demo-15s.gif)
+[![Corpテーマを使った行政書士事務所のサイト紹介（15秒）](docs/corp-demo-15s.gif)](docs/corp-demo-15s.gif)
 
 [福来る行政書士事務所のデモ](https://corp.gkzz.dev/)で、取扱業務や事務所紹介、ご相談ページを確認できます。事務所は架空のもので、掲載情報はすべてサンプルです。
 

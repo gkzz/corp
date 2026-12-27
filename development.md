@@ -50,7 +50,7 @@ HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 
 公開先の URL を指定するには、`HUGO_BASEURL=https://example.org/ mise run build` を実行します。指定を省略すると、デモの設定にある `baseURL` を使います。
 
-公開用のビルドが成功した場合だけ、`dist/` の内容を配信してください。デプロイ方法は利用者が管理します。廃止した `publish-worker` を使っていた場合は、ワークフローから該当ステップを削除し、`dist/` の内容を公開先へアップロードしてください。
+公開用のビルドが成功した場合だけ、`dist/` の内容を配信してください。デプロイ方法は利用者が管理します。
 
 ### テスト
 
