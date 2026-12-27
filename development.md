@@ -27,7 +27,8 @@ mise run test
 - `mise run build` は Hugo Extended を確認し、デモサイトをリポジトリ直下の `dist/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
 - `mise run test` はテスト依存関係を自動で準備し、デモと[英語の検証用サイト](tests/fixtures/consumer/)をビルドして全テストを実行します。英語のサイトでは、Hugo Modules 経由でテーマを利用したときの既定値や、デモの設定が混入していないことを確認します。
 
-[Site ワークフロー](.github/workflows/site.yml)では、`main` 向けの PR に `build`、`integration`、`e2e`、`visual`、`vee-diff` の5件を実行します。3種類のテストはそれぞれ独立して実行します。
+[Site ワークフロー](.github/workflows/site.yml)は、PR のマージ先にかかわらず、`build`、`integration`、`e2e`、`visual`、`vee-diff` の5件を実行します。
+`main` への push では、`vee-diff` を除く4件を実行します。3種類のテストはそれぞれ独立して実行します。
 
 CI の `build` ジョブは `mise run check` でデモをビルドし、テーマの互換性を確認します。
 
