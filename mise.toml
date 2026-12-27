@@ -19,39 +19,6 @@ description = "Compatibility check for publishing workflows"
 depends = ["build"]
 run = "python3 tests/check.py"
 
-[tasks."worker:pnpm"]
-hide = true
-dir = ".github/actions/publish-worker"
-run = """
-set -eu
-expected=$(node -p "require('./package.json').packageManager")
-actual=$(pnpm --version)
-if [ "pnpm@$actual" != "$expected" ]; then
-  echo "Expected $expected, got pnpm@$actual. Check .github/actions/publish-worker/package.json." >&2
-  exit 1
-fi
-"""
-
-[tasks."worker:lock"]
-depends = ["worker:pnpm"]
-description = "Refresh the deployment tool lockfile after editing its package.json"
-dir = ".github/actions/publish-worker"
-run = "pnpm install --lockfile-only --ignore-scripts"
-
-[tasks."worker:check"]
-depends = ["worker:pnpm"]
-description = "Test publishing checks with mocks and verify the locked Wrangler install"
-run = """
-set -eu
-bash tests/worker.sh
-work=$(mktemp -d)
-trap 'rm -rf -- "$work"' EXIT
-cp .github/actions/publish-worker/package.json .github/actions/publish-worker/pnpm-lock.yaml "$work/"
-cd "$work"
-pnpm install --frozen-lockfile --ignore-scripts
-WRANGLER_SEND_METRICS=false ./node_modules/.bin/wrangler --version
-"""
-
 [tasks."test:install"]
 hide = true
 dir = "tests"
@@ -82,3 +49,18 @@ run = "bash tests/playwright.sh tests/e2e/"
 [tasks."test:visual"]
 depends = ["test:prepare"]
 run = "bash tests/playwright.sh tests/visual/"
+
+[tasks."build:demo"]
+description = "Build and verify static demo files in dist/"
+run = """
+set -eu
+: "${HUGO_BASEURL:?Set HUGO_BASEURL to the public site URL}"
+hugo version | grep -F '+extended'
+stage=$(mktemp -d "$PWD/.demo.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+hugo --source examples/demo-1 --destination "$stage" --minify --panicOnWarning
+python3 -I tests/integration/verify-demo.py "$stage" "$HUGO_BASEURL"
+chmod 755 "$stage"
+rm -rf -- dist
+mv "$stage" dist
+"""
