@@ -28,7 +28,8 @@ The [demo’s go.mod](examples/demo-1/go.mod) uses that same name to locate Corp
 
 This lets you preview changes to the root `layouts/` and `assets/` directories before you push to GitHub.
 Give each new demo a unique module name and point its `replace` directive at the repository root.
-You can omit the demo’s `replace` directive when using Corp on your own site.
+
+Your own site does not need the demo’s `replace` directive.
 
 For details, see [Hugo Modules](https://gohugo.io/hugo-modules/use-modules/) and the [go.mod reference](https://go.dev/doc/modules/gomod-ref).
 
@@ -46,3 +47,18 @@ Tests require Docker. See [mise.toml](mise.toml) for the command definitions.
 | `mise run test:visual:update` | Update baselines for intentional visual changes |
 
 After updating the [baselines](tests/visual/snapshots/), review the images and rerun `mise run test`.
+
+## Other installation methods
+
+The [README](readme.en.md#installation) uses a Git submodule. You can also use either of these methods in your own site.
+
+- To try Corp with **Git Clone**, run `git clone https://github.com/gkzz/corp themes/corp` from your site’s root directory and set `theme = "corp"` in `hugo.toml`.
+- **[Hugo Modules](https://gohugo.io/hugo-modules/use-modules/)** requires Go. Use the following block in `hugo.toml` in place of `theme`.
+
+```toml
+[[module.imports]]
+path = "github.com/gkzz/corp"
+```
+
+If you have no `go.mod` yet, run `hugo mod init example.org/site` with your own module name.
+Run `hugo mod get github.com/gkzz/corp` to record the Corp version in `go.mod`.

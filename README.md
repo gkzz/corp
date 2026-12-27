@@ -19,16 +19,32 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 ## 導入方法
 
-[Hugo Extended](https://gohugo.io/installation/)、Go、Git を用意します。
-新規サイトでは [Quick start](https://gohugo.io/getting-started/quick-start/) のサイト作成まで進め、Ananke の導入は省きます。
+[Hugo Extended](https://gohugo.io/installation/) と Git を用意します。
+Hugo 公式の [Quick start](https://gohugo.io/getting-started/quick-start/) に沿って、Ananke の代わりに Corp を使うサイトを作ります。
 
-[Hugo Modules の手順](https://gohugo.io/hugo-modules/use-modules/)に沿って、自分のサイトでモジュールを初期化します。
-サイトの `hugo.toml` に次の設定を追加すると、Hugo が Corp を読み込みます。
+```sh
+hugo new project quickstart
+cd quickstart
+git init
+git submodule add https://github.com/gkzz/corp themes/corp
+echo "theme = 'corp'" >> hugo.toml
+hugo server
+```
+
+ターミナルに表示された URL を開きます。
+サイトの `hugo.toml` を次の例に合わせて編集し、`baseURL` と `title` を自分のサイトの URL と名前に変更してください。
 
 ```toml
-[[module.imports]]
-path = "github.com/gkzz/corp"
+baseURL = 'https://example.org/'
+locale = 'ja-JP'
+defaultContentLanguage = 'ja'
+title = 'サンプル株式会社'
+theme = 'corp'
 ```
+
+`title` はブラウザーのタブ、ヘッダー、トップページの見出し、フッターに表示されます。
+
+[ほかの導入方法](development.md#ほかの導入方法)は開発ガイドを参照してください。
 
 ## Corp の設定
 

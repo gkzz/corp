@@ -28,7 +28,8 @@ mise run dev
 
 このため、GitHub への push 前でも、ルートの `layouts/` や `assets/` の変更をデモで確認できます。
 別のデモを追加するときも、デモ固有のモジュール名を付け、`replace` でルートを指します。
-通常のサイトにデモ用の `replace` をコピーする必要はありません。
+
+自分のサイトでは、デモ用の `replace` は不要です。
 
 詳しくは [Hugo Modules](https://gohugo.io/hugo-modules/use-modules/) と [go.mod のリファレンス](https://go.dev/doc/modules/gomod-ref)を参照してください。
 
@@ -46,3 +47,18 @@ mise run dev
 | `mise run test:visual:update` | 意図した表示変更に合わせて基準画像を更新 |
 
 更新後は [基準画像](tests/visual/snapshots/) を確認し、`mise run test` を再実行します。
+
+## ほかの導入方法
+
+[README の手順](README.md#導入方法)では Git Submodule を使います。自分のサイトでは次の方法も選べます。
+
+- **Git Clone** で試す場合は、サイトのルートで `git clone https://github.com/gkzz/corp themes/corp` を実行し、`hugo.toml` に `theme = "corp"` を指定します。
+- **[Hugo Modules](https://gohugo.io/hugo-modules/use-modules/)** を使う場合は Go が必要です。`theme` の代わりに次の設定を `hugo.toml` に追加します。
+
+```toml
+[[module.imports]]
+path = "github.com/gkzz/corp"
+```
+
+`go.mod` がなければ `hugo mod init example.org/site` で初期化します。`example.org/site` は自分のモジュール名に置き換えてください。
+`hugo mod get github.com/gkzz/corp` を実行すると、`go.mod` に Corp のバージョンが記録されます。

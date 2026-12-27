@@ -19,16 +19,32 @@ The demo features a fictional administrative scrivener’s office in Japan. All 
 
 ## Installation
 
-Install [Hugo Extended](https://gohugo.io/installation/), Go and Git.
-For a new site, follow the [Quick start](https://gohugo.io/getting-started/quick-start/) through site creation and skip the Ananke theme.
+Install [Hugo Extended](https://gohugo.io/installation/) and Git.
+These commands follow Hugo’s [Quick start](https://gohugo.io/getting-started/quick-start/) with Corp in place of Ananke.
 
-Follow the [Hugo Modules guide](https://gohugo.io/hugo-modules/use-modules/) to initialize your site as a module.
-Add this import to your site’s `hugo.toml` to load Corp.
+```sh
+hugo new project quickstart
+cd quickstart
+git init
+git submodule add https://github.com/gkzz/corp themes/corp
+echo "theme = 'corp'" >> hugo.toml
+hugo server
+```
+
+Open the URL in your terminal output.
+Edit your existing `hugo.toml` as shown below, using your site’s URL for `baseURL` and its name for `title`.
 
 ```toml
-[[module.imports]]
-path = "github.com/gkzz/corp"
+baseURL = 'https://example.org/'
+locale = 'en-US'
+defaultContentLanguage = 'en'
+title = 'Example Company'
+theme = 'corp'
 ```
+
+The `title` appears in the browser tab, header, home page heading and footer.
+
+See the development guide for [other installation methods](development.en.md#other-installation-methods).
 
 ## Corp settings
 
