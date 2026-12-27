@@ -45,13 +45,13 @@ CI builds and checks the demo without publishing it. The
 
 Hugo converts the AI-generated office image to 640px and 1280px WebP files. The site serves them locally by default.
 
-To serve the images from Cloudflare R2, set the public image URL when building the demo.
+To serve the images from external storage, set the public image URL when building the demo.
 
 ```bash
 HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 ```
 
-The build does not upload images. Before publishing, copy the WebP files from `examples/demo-1/public/img/` to `img/corp/demo-1/` in R2, keeping their filenames. Run `mise run build` to restore local image URLs.
+The build does not upload images. Before publishing, copy the WebP files from `dist/img/` to the storage location matching the public image URL, keeping their filenames. Run `mise run build` to restore local image URLs.
 
 ## Installation
 
@@ -142,19 +142,27 @@ mise run test
 ```
 
 [mise.toml](mise.toml) pins Hugo Extended and Go. `mise run build` verifies
-Hugo Extended and builds the demo in `examples/demo-1/public/` with warnings
+Hugo Extended and builds the demo in `dist/` at the repository root with warnings
 treated as errors. `mise run test` prepares the demo and the independent
 English Hugo Modules [consumer](tests/fixtures/consumer/), installs the pinned
 test dependencies when needed, and runs all test suites. The development and
 build commands do not require Node.js, pnpm, Docker or a browser. Tests require
 Docker.
 
-The [Site workflow](.github/workflows/site.yml) reports `build`, `integration`, `e2e`, `visual`, `worker` and `vee-diff`
+The [Site workflow](.github/workflows/site.yml) reports `build`, `integration`, `e2e`, `visual` and `vee-diff`
 as separate checks. The three Playwright suites run independently, so a
 failure identifies its test category and does not hide the results of the
-other suites. All six checks are required for pull requests to `main`.
+other suites.
 
-During the publishing migration, the `build` job runs `mise run check`. This task builds the demo once via `build` and runs the legacy [Python checks](tests/check.py) with Python 3.9 or later. The Playwright suites run separately.
+The `build` job runs `mise run check` to build the demo and check theme compatibility.
+
+### Publishing the demo
+
+Both `mise run check` and `mise run test` recreate `dist/`. Run the build for deployment after all tests finish.
+
+Run `HUGO_BASEURL=https://example.org/ mise run build` to set the public URL. Without this override, Hugo uses the demo’s configured `baseURL`.
+
+Deploy the contents of `dist/` only if the final build succeeds. You manage deployment in your own workflow. If you used the retired `publish-worker` action, replace that step with one that uploads the contents of `dist/` to your hosting provider.
 
 ### Tests
 
@@ -225,100 +233,6 @@ Start a new Codex session and run `mise run dev`. Ask Codex to open the
 local demo in Playwright at 320 and 375 px, then check the company details
 around 608 px and service cards around 864 px. The browser uses an isolated
 profile. The Hugo build does not need pnpm or a browser.
-
-### Publishing tools for maintainers
-
-Theme users can skip these tools. To work on the demo publishing action,
-install Node.js 22.19.0 or later and the exact pnpm version specified by
-`packageManager` in the [action manifest](.github/actions/publish-worker/package.json).
-Both tasks check the active pnpm version before installing dependencies.
-
-- Run `mise run worker:lock` after editing the action manifest. Review and
-  commit the updated lockfile alongside the manifest.
-- Run `mise run worker:check` with Bash and jq available. The task uses
-  [GitHub API and Wrangler mocks](tests/worker.sh) to test revision checks
-  and Preview URL selection. It then installs the locked dependencies in a
-  temporary directory with install scripts disabled and prints the Wrangler
-  version. CI runs the same task in the `worker` job without Cloudflare credentials.
-
-### Demo publishing action
-
-This repository maintains the [action](.github/actions/publish-worker/action.yml)
-and checks Wrangler without credentials. Only private repositories can call it. The caller provides
-the workflows, staging and production configuration, and secrets.
-The action expects a numeric `artifact-id` from the build workflow run, plus the
-Cloudflare `account-id` and `api-token` for the target environment. The
-`url` output is set only for a pull request preview.
-
-1. Pin the theme commit and record its SHA with the build.
-   The marker identifies the build workflow run’s `GITHUB_SHA`. For a push to
-   `main`, use the pushed commit SHA. For a `pull_request` check, use the test
-   merge commit SHA, which can differ from the PR head.
-2. Run `mise run build` with the deployment URL and verify the output.
-   Then write the build workflow run’s full SHA followed by a single LF to
-   `examples/demo-1/public/version.txt`.
-3. Upload the contents of `examples/demo-1/public/` so the static files and
-   revision marker sit at the artifact root. The action downloads them
-   into `examples/demo-1/public/`. An example artifact contains:
-
-   ```text
-   index.html
-   version.txt
-   services/
-     index.html
-   ```
-
-4. Before granting access to credentials, the caller must verify that the
-   artifact ID came from the expected repository, workflow run, successful
-   build job and revision. A matching `version.txt` alone cannot prove
-   provenance because the artifact producer controls its contents.
-5. In a clean publishing job, call `uses: gkzz/corp/.github/actions/publish-worker@<SHA>`.
-   Pin the action to a reviewed 40-character commit SHA independently of the theme.
-   Place `wrangler.jsonc` from a trusted revision at the workspace root.
-   Keep the action and
-   config out of the artifact. Never load executable code or configuration
-   from a PR in the job that receives credentials.
-
-Use one Worker for both previews and production. In `wrangler.jsonc`, set
-the top-level `name`, `assets.directory` (`./examples/demo-1/public`), and
-`"previews": {}`. For each PR, `wrangler preview --name pr-<number>` updates
-that PR's preview. A push to `main` runs `wrangler deploy` for production.
-Keep credentials separate in the `staging` and `production` GitHub environments.
-
-Set `"preview_urls": true` to allow Preview URLs even when production has
-`workers_dev` disabled. Enable Preview URLs in Cloudflare before the first PR preview.
-
-#### Serialize publishing jobs
-
-In the private repository, grant the publishing job `contents: read` and
-`pull-requests: read`. Add the following job-level setting to serialize
-previews per PR number and all production deployments in a separate group.
-
-```yaml
-concurrency:
-  group: ${{ github.event_name != 'push' && format('corp-preview-{0}', github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number) || 'corp-production' }}
-  cancel-in-progress: false
-```
-
-Canceling a job may leave a deployment running in Cloudflare. Avoid
-workflow-level cancellation that could interrupt a publishing job.
-
-Revisions can change while a job waits. After the publishing job starts,
-the action checks the latest revision again just before running Wrangler.
-The PR must remain open and mergeable against `main`. Its head SHA must match
-the build head, and its test merge SHA must match the artifact marker. While GitHub computes
-mergeability, the action retries twice at five-second intervals. It stops
-if the result remains unknown or the API request fails.
-
-For previews, use `workflow_run` on protected `main` with a GitHub-hosted Ubuntu runner.
-Restrict both environments to `main`. The `workflow_run` event starts the publishing
-workflow when the build workflow finishes. Grant the publishing workflow `actions: read`.
-Check the build workflow path, workflow run ID and run attempt before selecting the artifact.
-The action downloads artifacts only from successful builds linked to exactly one PR
-in the same repository. Never execute PR code in the publishing job.
-
-Direct PR merge refs and pushes to `main` still use the current workflow run and its SHA.
-Production also requires the current tip of `main`.
 
 ## License
 

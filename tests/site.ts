@@ -21,7 +21,7 @@ export const professional: Site = {
   id: 'professional',
   role: 'demo',
   baseURL: 'http://localhost:1313/demo-1/',
-  root: 'examples/demo-1/public',
+  root: 'dist',
   locale: 'ja-JP',
   requiredPages: ['', 'services/', 'about/', 'contact/', 'privacy/'],
   skip: '本文へ',

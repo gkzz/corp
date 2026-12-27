@@ -25,13 +25,13 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 相談室の画像は生成AIで作成しました。Hugo が幅640pxと1280pxの WebP を生成し、通常はサイト内から読み込みます。
 
-Cloudflare R2 から配信する場合は、次の例のように画像の公開先を指定します。
+外部ストレージから配信する場合は、次の例のように画像の公開先を指定します。
 
 ```bash
 HUGO_PARAMS_IMAGEBASEURL=https://assets.gkzz.dev/img/corp/demo-1 mise run build
 ```
 
-このコマンドは画像をアップロードしません。サイトの公開前に、`examples/demo-1/public/img/` の WebP を同じファイル名で R2 の `img/corp/demo-1/` に配置してください。ローカル配信に戻すには `mise run build` を実行します。
+このコマンドは画像をアップロードしません。サイトの公開前に、`dist/img/` の WebP を指定した公開 URL に対応する場所へ同じファイル名で配置してください。ローカル配信に戻すには `mise run build` を実行します。
 
 ## 導入方法
 
@@ -116,12 +116,20 @@ mise run test
 
 - `mise install` で [mise.toml](mise.toml) に指定した Hugo Extended と Go を導入します。
 - `mise run dev` で [デモ](http://localhost:1313/demo-1/)をプレビューします。
-- `mise run build` は Hugo Extended を確認し、デモを `examples/demo-1/public/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
+- `mise run build` は Hugo Extended を確認し、デモサイトをリポジトリ直下の `dist/` に生成します。警告が出た場合も失敗します。プレビューとビルドに Node.js、pnpm、Docker は不要です。
 - `mise run test` はテスト依存関係を自動で準備し、デモと[英語の検証用サイト](tests/fixtures/consumer/)をビルドして全テストを実行します。英語のサイトでは、Hugo Modules 経由でテーマを利用したときの既定値や、デモの設定が混入していないことを確認します。
 
-[Site ワークフロー](.github/workflows/site.yml)では、`main` 向けの PR に `build`、`integration`、`e2e`、`visual`、`worker`、`vee-diff` の6件を必須としています。3種類のテストはそれぞれ独立して実行します。
+[Site ワークフロー](.github/workflows/site.yml)では、`main` 向けの PR に `build`、`integration`、`e2e`、`visual`、`vee-diff` の5件を実行します。3種類のテストはそれぞれ独立して実行します。
 
-公開処理の移行が完了するまで、CI の `build` ジョブでは `mise run check` を実行します。このタスクは依存先の `build` でデモを一度だけビルドし、Python 3.9 以降で[既存の HTML 検査](tests/check.py)を実行します。
+CI の `build` ジョブは `mise run check` でデモをビルドし、テーマの互換性を確認します。
+
+### デモの公開
+
+`mise run check` と `mise run test` も `dist/` を作り直します。公開用のビルドはテストがすべて終わってから実行してください。
+
+公開先の URL を指定するには、`HUGO_BASEURL=https://example.org/ mise run build` を実行します。指定を省略すると、デモの設定にある `baseURL` を使います。
+
+公開用のビルドが成功した場合だけ、`dist/` の内容を配信してください。デプロイ方法は利用者が管理します。廃止した `publish-worker` を使っていた場合は、ワークフローから該当ステップを削除し、`dist/` の内容を公開先へアップロードしてください。
 
 ### テスト
 
@@ -159,51 +167,6 @@ pnpm exec playwright-mcp install-browser chromium
 ```
 
 新しい Codex セッションで `mise run dev` を起動し、幅 320px と 375px での表示、608px 前後の会社情報、864px 前後のサービス一覧などを確認します。ブラウザには独立したプロファイルを使います。
-
-### 公開ツールの保守
-
-デモの公開用 Action を保守する場合は、Node.js 22.19.0 以降と [package.json](.github/actions/publish-worker/package.json) の `packageManager` に指定された pnpm を用意します。どちらのタスクも依存関係のインストール前に pnpm のバージョンを確認します。
-
-- `mise run worker:lock` は依存関係の定義を変更した後に実行します。更新されたロックファイルを確認し、定義と一緒にコミットします。
-- `mise run worker:check` は Bash と jq を使い、[GitHub API と Wrangler のモック](tests/worker.sh)で公開前のリビジョン検査と Preview URL の選択をテストします。続いて一時ディレクトリに固定バージョンの依存関係をインストールし、Wrangler のバージョンを表示します。CI の `worker` ジョブも同じタスクを実行します。Cloudflare の認証情報は不要です。
-
-### デモ公開用の Action
-
-このリポジトリでは[公開用 Action](.github/actions/publish-worker/action.yml) を保守します。呼び出し元の非公開リポジトリでワークフロー、ステージングと本番の設定、認証情報を管理してください。
-
-入力はビルド用ワークフローが作成した成果物の数値 ID `artifact-id` と、公開先の Cloudflare の `account-id`、`api-token` です。`url` は PR のプレビュー時だけ出力されます。
-
-1. 呼び出し元で Corp のコミット SHA を固定し、ビルド記録に残します。
-2. 公開先の URL で `mise run build` を実行して成果物を検証した後、ビルド時の `GITHUB_SHA` の全桁と末尾の LF 1文字を `examples/demo-1/public/version.txt` に書き込みます。ビルドは出力先を作り直すため、先に書いたファイルは残りません。`main` への push ではそのコミット、PR ではテスト用マージコミットの SHA を使います。
-3. `examples/demo-1/public/` の中身をアップロードします。成果物の直下に `index.html`、`version.txt`、`services/` などが並ぶ構成にします。Action はこの成果物を `examples/demo-1/public/` に展開します。
-4. 認証情報を渡す前に、成果物の ID が想定したリポジトリ、ワークフロー実行、成功したビルドジョブ、リビジョンに対応することを確認します。`version.txt` は作成者が変更できるため、これだけでは出所を確認できません。
-5. クリーンな公開ジョブで、信頼できるリビジョンの `wrangler.jsonc` を作業領域のルートに置きます。`uses: gkzz/corp/.github/actions/publish-worker@<SHA>` の SHA には、テーマとは独立にレビューした40桁のコミット SHA を指定します。Action と設定は成果物に含めず、認証情報を扱うジョブでは PR 由来のコードや設定を読み込まないでください。
-
-PR と本番は同じ Worker を使います。`wrangler.jsonc` のトップレベルに `name`、`assets.directory`（`./examples/demo-1/public`）、`"previews": {}` を設定します。PR では `wrangler preview --name pr-<番号>` で PR ごとのプレビューを更新します。`main` への push では `wrangler deploy` で本番を更新します。認証情報は GitHub Environments の `staging` と `production` で分けて管理します。
-
-本番の `workers.dev` を無効にしても Preview URL を使えるように、`wrangler.jsonc` に `"preview_urls": true` を設定します。初回の PR 公開前に Cloudflare 側でも Preview URL を有効にしてください。
-
-#### 公開ジョブの直列化
-
-呼び出し元の非公開リポジトリで、公開ジョブに `contents: read` と `pull-requests: read` を付与します。次の設定を公開ジョブに追加し、同じ PR 番号への公開は1件ずつ、本番への公開は全体で1件ずつ実行してください。
-
-```yaml
-concurrency:
-  group: ${{ github.event_name != 'push' && format('corp-preview-{0}', github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number) || 'corp-production' }}
-  cancel-in-progress: false
-```
-
-公開中のジョブをキャンセルしても、Cloudflare が受け付けた処理は取り消せない場合があります。ワークフロー全体のキャンセル設定で公開ジョブを中断しないでください。
-
-公開ジョブの待機中に新しいコミットが追加されることもあります。ジョブの開始後、Action は Wrangler を実行する直前に最新の状態を再確認します。
-
-Preview の更新には、PR が開いていて `main` へマージできることが必要です。PR の先端 SHA とテスト用マージコミットの SHA は、それぞれビルド元の先端 SHA と成果物の `version.txt` に一致する必要があります。マージ可否の計算中は5秒間隔で最大2回再取得します。未確定のままの場合や API エラー時は公開しません。
-
-PR のプレビューには、保護した `main` 上の公開用ワークフローと GitHub ホストの Ubuntu ランナーを推奨します。両環境の公開元を `main` に制限します。
-
-ビルド用ワークフローが完了すると、`workflow_run` イベントで公開用ワークフローが起動します。公開用ワークフローには `actions: read` を付与します。ビルド用ワークフローのパス、ワークフロー実行 ID、試行番号を確認し、対象の成果物を選びます。Action はビルドが成功し、同じリポジトリの PR が1件だけ紐づいている場合に成果物を取得します。公開ジョブでは PR のコードを実行しません。
-
-従来の PR マージ用 ref と `main` への push では同一のワークフロー実行で作成した成果物を使い、ビルド時の SHA と照合します。本番では `main` の先頭も確認します。
 
 ## ライセンス
 

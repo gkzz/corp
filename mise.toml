@@ -3,12 +3,13 @@ hugo-extended = "0.165.0"
 go = "1.26.0"
 
 [tasks.build]
-run = """
-set -e
+description = "Build the Hugo demo site in dist/"
+run = '''
+set -eu
 hugo version | grep -F '+extended'
-rm -rf examples/demo-1/public
-hugo --source examples/demo-1 --minify --panicOnWarning
-"""
+rm -rf -- "$PWD/dist"
+hugo --source examples/demo-1 --destination "$PWD/dist" --minify --panicOnWarning
+'''
 
 [tasks.dev]
 run = "hugo server --source examples/demo-1 --disableFastRender"
@@ -17,40 +18,13 @@ run = "hugo server --source examples/demo-1 --disableFastRender"
 hide = true
 description = "Compatibility check for publishing workflows"
 depends = ["build"]
-run = "python3 tests/check.py"
-
-[tasks."worker:pnpm"]
-hide = true
-dir = ".github/actions/publish-worker"
-run = """
+run = '''
 set -eu
-expected=$(node -p "require('./package.json').packageManager")
-actual=$(pnpm --version)
-if [ "pnpm@$actual" != "$expected" ]; then
-  echo "Expected $expected, got pnpm@$actual. Check .github/actions/publish-worker/package.json." >&2
-  exit 1
-fi
-"""
-
-[tasks."worker:lock"]
-depends = ["worker:pnpm"]
-description = "Refresh the deployment tool lockfile after editing its package.json"
-dir = ".github/actions/publish-worker"
-run = "pnpm install --lockfile-only --ignore-scripts"
-
-[tasks."worker:check"]
-depends = ["worker:pnpm"]
-description = "Test publishing checks with mocks and verify the locked Wrangler install"
-run = """
-set -eu
-bash tests/worker.sh
-work=$(mktemp -d)
-trap 'rm -rf -- "$work"' EXIT
-cp .github/actions/publish-worker/package.json .github/actions/publish-worker/pnpm-lock.yaml "$work/"
-cd "$work"
-pnpm install --frozen-lockfile --ignore-scripts
-WRANGLER_SEND_METRICS=false ./node_modules/.bin/wrangler --version
-"""
+# Keep the legacy check path until the publishing workflow migrates.
+rm -rf -- examples/demo-1/public
+cp -R dist examples/demo-1/public
+python3 tests/check.py
+'''
 
 [tasks."test:install"]
 hide = true
