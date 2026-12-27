@@ -29,8 +29,7 @@ jobs:
           install: true
           cache: true
 
-      # Switch back to mise run build and remove the Python check once corp-private migrates.
-      - name: Build and verify publishing compatibility
+      - name: Build the demo and check theme compatibility
         run: mise run check
 
   test:
@@ -65,36 +64,6 @@ jobs:
           path: test-results/playwright/
           if-no-files-found: ignore
           retention-days: 1
-
-  worker:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6.5.0
-        with:
-          node-version: "24"
-          package-manager-cache: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          package_json_file: .github/actions/publish-worker/package.json
-
-      - name: Install mise
-        uses: jdx/mise-action@v5.7.0
-        with:
-          version: "2026.12.6"
-          install: false
-
-      - name: Test publishing checks and verify Wrangler
-        env:
-          MISE_TASK_AUTO_INSTALL: "false"
-        run: mise run worker:check
 
   vee-diff:
     if: github.event_name == 'pull_request'

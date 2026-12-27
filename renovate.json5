@@ -9,9 +9,9 @@
   ],
   "packageRules": [
     {
-      "description": "Review Playwright MCP, Playwright Test and Wrangler independently",
+      "description": "Review Playwright MCP, Playwright Test independently",
       "matchManagers": ["npm"],
-      "matchPackageNames": ["@playwright/mcp", "@playwright/test", "wrangler"],
+      "matchPackageNames": ["@playwright/mcp", "@playwright/test"],
       "groupName": null
     },
     {
