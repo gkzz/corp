@@ -8,7 +8,7 @@ workflows:
         - 'actions/setup-go@v7.1.0'
         - 'actions/setup-node@v6.5.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'gkzz/vee@60fd68f1eb110bc3a50919ad5c4bfe5ed6cdd1fe'
+        - 'gkzz/vee@main'
         - 'jdx/mise-action@v5.7.0'
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/verify-lockfile.yml':
@@ -34,9 +34,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'gkzz/vee@60fd68f1eb110bc3a50919ad5c4bfe5ed6cdd1fe':
+    'gkzz/vee@main':
         ref: 'main'
-        commit: 'sha1-60fd68f1eb110bc3a50919ad5c4bfe5ed6cdd1fe'
+        commit: 'sha1-aa29c0c83cf853787e08a6dd2e7ad81d1d212b08'
         owner_id: 38461277
         repo_id: 1486513884
     'jdx/mise-action@v5.7.0':
