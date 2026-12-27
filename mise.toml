@@ -18,7 +18,13 @@ run = "hugo server --source examples/demo-1 --disableFastRender"
 hide = true
 description = "Compatibility check for publishing workflows"
 depends = ["build"]
-run = "python3 tests/check.py"
+run = '''
+set -eu
+# Keep the legacy check path until the publishing workflow migrates.
+rm -rf -- examples/demo-1/public
+cp -R dist examples/demo-1/public
+python3 tests/check.py
+'''
 
 [tasks."test:install"]
 hide = true
