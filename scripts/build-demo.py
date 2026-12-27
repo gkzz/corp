@@ -8,6 +8,7 @@ from pathlib import Path
 from shutil import rmtree
 from subprocess import run
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 
 def interrupted(signum, frame):
@@ -28,6 +29,12 @@ def main():
     base = os.environ.get("HUGO_BASEURL")
     if not base:
         raise SystemExit("Set HUGO_BASEURL to the public site URL")
+    try:
+        parsed = urlsplit(base)
+    except ValueError:
+        raise SystemExit("Invalid HUGO_BASEURL") from None
+    if parsed.username is not None or parsed.password is not None:
+        raise SystemExit("HUGO_BASEURL must not contain credentials")
     root = Path.cwd()
     lock = os.open(root, os.O_RDONLY)
     try:

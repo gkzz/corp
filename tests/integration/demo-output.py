@@ -6,7 +6,7 @@ import runpy
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 demo = runpy.run_path(str(Path(__file__).resolve().parents[2] / "scripts/build-demo.py"))
 verifier = runpy.run_path(str(Path(__file__).with_name("verify-demo.py")))
@@ -39,6 +39,13 @@ class VerificationTests(unittest.TestCase):
 
     def test_accepts_valid_site_and_localhost_in_text(self):
         self.verify()
+
+    def test_rejects_credentials_even_when_canonical_matches(self):
+        url = "https://reviewer@example.org/demo/"
+        self.home.write_text(self.valid_home().replace(self.base, url))
+        with self.assertRaisesRegex(SystemExit, "credentials") as error:
+            verifier["verify"](self.root, url)
+        self.assertNotIn("reviewer", str(error.exception))
 
     def test_rejects_localhost_in_child_url_attributes(self):
         for html in (
@@ -102,6 +109,18 @@ class OutputTests(unittest.TestCase):
         self.backup = self.root / ".dist.previous"
         self.output.mkdir()
         (self.output / "old").touch()
+
+    @patch.object(Path, "cwd", side_effect=AssertionError("Accessed workspace before validation"))
+    def test_rejects_userinfo_before_building(self, _cwd):
+        run = Mock()
+        for userinfo in ("user", "user:example", ":example", "user%40name", ""):
+            url = f"https://{userinfo}@example.org/"
+            with self.subTest(userinfo=userinfo), patch.dict(os.environ, HUGO_BASEURL=url):
+                with patch.dict(demo["main"].__globals__, run=run):
+                    with self.assertRaises(SystemExit) as error:
+                        demo["main"]()
+                run.assert_not_called()
+                self.assertEqual(str(error.exception), "HUGO_BASEURL must not contain credentials")
 
     def test_failed_rename_restores_output(self):
         with self.assertRaises(FileNotFoundError):

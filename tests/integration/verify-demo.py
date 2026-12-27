@@ -50,6 +50,8 @@ def require_file(path):
 
 def verify(root, url):
     base = urlsplit(url)
+    if base.username is not None or base.password is not None:
+        raise SystemExit("Base URL must not contain credentials")
     if base.scheme not in ("http", "https") or not base.hostname or not url.endswith("/") or base.query or base.fragment:
         raise SystemExit("Expected an absolute HTTP(S) base URL ending in /")
     if root.is_symlink() or not root.is_dir():
