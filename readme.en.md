@@ -37,7 +37,9 @@ section lists the settings supported today.
 
 Explore the [live demo](https://corp.gkzz.dev/), a Japanese-language example of a professional services website. Its company and office details are fictional sample content. If you reuse the [demo settings](examples/demo-1/hugo.toml), replace the sample content and `params.footerNote`, set your own `baseURL`, and remove `params.preview = true` to omit the `noindex` directive.
 
-The CI builds and checks this demo without publishing it. See [development.en.md](development.en.md) for the local preview and development workflow.
+CI builds and checks this demo without publishing it.
+
+[Demo source](examples/demo-1/) · [Local preview and development](development.en.md)
 
 ## Installation
 
