@@ -35,6 +35,8 @@ section lists the settings supported today.
 
 ## Demo
 
+[![Corp Demo](docs/corp-demo-15s.en.gif)](docs/corp-demo-15s.en.gif)
+
 Explore the [live demo](https://corp.gkzz.dev/), a Japanese-language example of a professional services website. Its company and office details are fictional sample content. If you reuse the [demo settings](examples/demo-1/hugo.toml), replace the sample content and `params.footerNote`, set your own `baseURL`, and remove `params.preview = true` to omit the `noindex` directive.
 
 CI builds and checks this demo without publishing it.
