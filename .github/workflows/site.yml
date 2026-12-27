@@ -82,21 +82,7 @@ jobs:
           cache: false
 
       - name: Compare dependencies with vee
-        id: vee
         uses: gkzz/vee/.github/actions/vee-diff@main
         with:
+          job-summary: 'true'
           mise-min-version: true
-
-      - name: Summarize vee result
-        if: ${{ !cancelled() }}
-        env:
-          ACTION_OUTCOME: ${{ steps.vee.outcome }}
-          DIFF_STATUS: ${{ steps.vee.outputs.diff-status || 'skipped' }}
-          SHOW_STATUS: ${{ steps.vee.outputs.show-status || 'skipped' }}
-        run: |
-          {
-            echo '### vee dependency comparison'
-            echo "- Action: $ACTION_OUTCOME"
-            echo "- diff: $DIFF_STATUS"
-            echo "- show: $SHOW_STATUS"
-          } >> "$GITHUB_STEP_SUMMARY"
