@@ -86,3 +86,4 @@ jobs:
         with:
           job-summary: 'true'
           mise-min-version: true
+          mise-task-tools: true
