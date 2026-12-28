@@ -27,7 +27,7 @@ mise run dev
 - `replace github.com/gkzz/corp => ../..` は Corp の参照先をローカルに切り替えます。`../..` は `examples/office/` から2階層上のリポジトリルートです。
 
 このため、GitHub への push 前でも、ルートの `layouts/` や `assets/` の変更をデモで確認できます。
-別のデモを追加するときも、デモ固有のモジュール名を付け、`replace` でルートを指します。
+新しいデモでは、同じ小文字の名前を `examples/<名前>/`、`params.design`、URL のパス、モジュール名の末尾、テストの ID に使います。`replace` はルートを指したままにします。
 
 自分のサイトでは、デモ用の `replace` は不要です。
 
