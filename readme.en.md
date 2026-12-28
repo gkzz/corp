@@ -15,8 +15,9 @@ Corp is a Hugo theme for small businesses. It brings together information about 
 | Design | Use | `params.design` | Demo | Source |
 | --- | --- | --- | --- | --- |
 | Office | Professional services and offices | `office` | [View demo](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
+| Salon | Hair salons | `salon` | [Local preview](development.en.md#setup-and-local-preview) | [examples/salon/](examples/salon/) |
 
-The theme name is `corp`. In `hugo.toml`, set the design to the same name as its demo directory.
+The theme name is `corp`. Choose a design and [customize its colors](#customizing-colors) in your site's `hugo.toml`.
 
 ```toml
 [params]
@@ -34,6 +35,8 @@ If your site uses `design = "grove"`, change it to `design = "office"` to keep t
 Install [Hugo](https://gohugo.io/installation/) (verified with standard edition 0.172.2) and Git. Choose either of the following methods.
 
 ### Create a site from the demo (recommended)
+
+For Salon, replace `examples/office/` with `examples/salon/` in both copy commands and use the [Salon configuration](examples/salon/README.md).
 
 Add the theme to a new site, then copy the Office demo’s content and image. All information in the demo is fictional.
 
@@ -120,6 +123,7 @@ Edit your site files. Keep `themes/corp/` unchanged so you can update the theme 
 | --- | --- | --- |
 | Site name and URL | `hugo.toml` | `title`, `baseURL` |
 | Design | `hugo.toml` | `params.design` |
+| Button and background colors | `hugo.toml` | [`[params.corp.colors]`](#customizing-colors) |
 | Email address | `hugo.toml` | `params.email` |
 | Home page heading | `content/_index.md` | `headline` |
 | Frequently asked questions | `content/_index.md` | `faqTitle`, `[[faq]]` |
@@ -129,7 +133,7 @@ Edit your site files. Keep `themes/corp/` unchanged so you can update the theme 
 | Privacy policy | `content/privacy.md` | Page content |
 | Images | `assets/` | Also update `heroImage` and `heroAlt` in `content/_index.md` |
 
-See the [Office editing examples](examples/office/README.md) as well.
+Page structure varies by demo. See the [Office examples](examples/office/README.md) and [Salon prices, photos and booking instructions](examples/salon/README.md).
 
 ### Adding news
 
@@ -171,13 +175,27 @@ Add the trailing slash to the public URL in `baseURL`. The `title` is the site n
 
 | Setting | Purpose |
 | --- | --- |
-| `design` | Set to `"office"` to use the Office colors and logo |
+| `design` | Choose `"office"` or `"salon"` for the colors, typography, logo and layout |
 | `description` | Description used when a page has no page-specific description or summary |
 | `contactPage` | Path to the page shown as a button in the navigation |
 | `email` | Address shown on the contact page. When unset, the page shows `notice` |
 | `privacyPage` | Path to the page linked from the footer and contact page |
 | `preview` | Set to `true` to output `noindex` for search engines. This does not restrict access |
 | `footerNote` | Note shown alongside the copyright notice |
+
+### Customizing colors
+
+Office and Salon share the same color settings. Append this example to your site's `hugo.toml` and keep only the colors you want to change. The design supplies the default values for all other colors.
+
+```toml
+[params.corp.colors]
+primary = "#70452f"    # Contact or booking button in the navigation
+background = "#fffcf7" # Page background
+surface = "#f4ede4"    # Office services section or Salon hero background
+```
+
+Use `#RRGGBB` values. Choose a dark button color for contrast with the white text.
+Edit the photo and headline in `content/_index.md`. Switching designs preserves your page content.
 
 ### Front matter
 
@@ -195,11 +213,11 @@ This is the section surrounded by `+++` at the start of each Markdown file. Page
 | Theme setting | `[[module.imports]]` | `theme = "corp"` |
 | `go.mod` | Required | Not needed |
 | `replace` | For local development | Not needed |
-| `baseURL` | `http://localhost:1313/office/` | Your public URL |
+| `baseURL` | Local `/office/` or `/salon/` | Your public URL |
 | `params.preview` | `true` | Remove it if you want search indexing |
 | `params.footerNote` | Sample notice | Change or remove it |
 
-The demo’s `go.mod` uses `replace` to point two directories up to the theme. Do not copy its `go.mod` or the module settings from the demo’s `hugo.toml` into your site.
+Each demo combines [shared settings](hugo.demo.toml) with its own `hugo.toml`. The `replace` directive in `go.mod` points two directories up to the theme. For Git submodules, use the installation examples and skip copying these configuration files.
 
 ## Pre-launch checklist
 

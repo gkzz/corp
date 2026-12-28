@@ -1,0 +1,17 @@
+# Shared by the demos only. Keep sample settings out of sites using Corp.
+defaultContentLanguage = "ja"
+hasCJKLanguage = true
+disableKinds = ["taxonomy", "term"]
+timeZone = "Asia/Tokyo"
+
+[params]
+preview = true
+
+# Optional design overrides. Uncomment only the colors you want to change.
+# [params.corp.colors]
+# primary = "#70452f"
+# background = "#fffcf7"
+# surface = "#f4ede4"
+
+[[module.imports]]
+path = "github.com/gkzz/corp"

@@ -1,0 +1,9 @@
+{{ with .Params.studioImage }}
+  {{ with resources.Get . }}
+    {{ $photo := .Resize "1200x webp q82" }}
+    <img class="studio-photo" src="{{ $photo.RelPermalink }}" alt="{{ $.Params.studioAlt }}"
+         loading="lazy" width="{{ $photo.Width }}" height="{{ $photo.Height }}">
+  {{ else }}
+    {{ errorf "Missing studio image: %s" . }}
+  {{ end }}
+{{ end }}

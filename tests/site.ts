@@ -35,8 +35,27 @@ export const office: Site = {
   },
 }
 
+export const salon: Site = {
+  id: 'salon',
+  role: 'demo',
+  baseURL: 'http://localhost:1313/salon/',
+  root: 'examples/salon/public',
+  locale: 'ja-JP',
+  requiredPages: ['', 'menu/', 'studio/', 'reserve/'],
+  skip: '本文へ',
+  navigation: 'メイン',
+  title: 'nagi',
+  cta: ['reserve/'],
+  noindex: true,
+  visual: {
+    '': [375, 1280],
+    'menu/': [375, 1280],
+  },
+}
+
 export const sites: Site[] = [
   office,
+  salon,
   {
     id: 'consumer',
     role: 'consumer',

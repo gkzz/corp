@@ -14,9 +14,18 @@ mise run dev
 
 <http://localhost:1313/office/> を開いて変更を確認します。Ctrl+C で終了します。
 
+美容室のデモは `mise run dev:salon` で起動し、<http://localhost:1313/salon/> で確認します。先に Office のサーバーを停止してください。
+
 ## デモがローカルのテーマを読み込む仕組み
 
-デモの [hugo.toml](examples/office/hugo.toml) では、`[[module.imports]]` に Hugo が読み込むテーマを指定します。
+ビルドとプレビューでは、[mise.toml](mise.toml) の `demoConfig` を Hugo の `--config` に渡します。各デモのディレクトリを基準に、次の2つのファイルを読み込みます。
+
+- [hugo.demo.toml](hugo.demo.toml) は言語、タイムゾーン、分類ページの無効化、検索除外、テーマの読み込みをまとめたデモ共通の設定です。
+- [Office](examples/office/hugo.toml) と [Salon](examples/salon/hugo.toml) の各設定には URL、サイト名、デザイン、リンク先などの違いを記載します。
+
+配色の調整は [README](README.md#配色の調整) を参照してください。両方のデモで試す場合は共通設定の配色例を、一方だけならそのデモの `hugo.toml` を使います。
+
+共通設定の `[[module.imports]]` に Hugo が読み込むテーマを指定します。
 `path = "github.com/gkzz/corp"` はテーマの [go.mod](go.mod) にあるモジュール名と一致します。
 
 [デモの go.mod](examples/office/go.mod) は、同じモジュール名を使って Corp の参照先を決めます。
@@ -40,6 +49,7 @@ mise run dev
 | コマンド | 用途 |
 | --- | --- |
 | `mise run build` | `dist/` を作り直してデモをビルド |
+| `mise run build:salon` | Salon を `examples/salon/public/` にビルド |
 | `mise run test` | 統合・E2E・画像比較テストをすべて実行 |
 | `mise run test:integration` | 生成した HTML やリンクを検証 |
 | `mise run test:e2e` | ブラウザーでの操作を検証 |

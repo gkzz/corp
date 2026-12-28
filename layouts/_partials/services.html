@@ -3,6 +3,7 @@
   <div>
     <strong>{{ printf "%02d" (add $i 1) }}</strong>
     <h3>{{ .title }}</h3>
+    {{ with .price }}<span class="price">{{ . }}</span>{{ end }}
     <p>{{ .text }}</p>
   </div>
   {{ end }}
