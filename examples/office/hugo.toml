@@ -4,6 +4,6 @@ title = "福来る行政書士事務所（サンプル）"
 [params]
 design = "office"
 description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
-footerNote = "架空の事務所を用いたデモサイトです"
+footerNote = "架空の行政書士事務所を題材にしたデモサイトです。掲載画像は生成AIで作成しました。"
 privacyPage = "/privacy"
 contactPage = "/contact"

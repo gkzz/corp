@@ -64,7 +64,7 @@ theme = "corp"
 design = "office"
 description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
 preview = true
-footerNote = "架空の事務所を用いたデモサイトです"
+footerNote = "架空の行政書士事務所を題材にしたデモサイトです。掲載画像は生成AIで作成しました。"
 privacyPage = "/privacy"
 contactPage = "/contact"
 ```
@@ -234,6 +234,18 @@ Each demo combines [shared settings](hugo.demo.toml) with its own `hugo.toml`. T
 - [ ] Remove `preview = true` if you want the site listed in search results
 
 Run `hugo` from your site root, then place the generated `public/` directory contents at your [hosting provider](https://gohugo.io/host-and-deploy/).
+
+## Use of generative AI
+
+We used generative AI to create the consultation room image in Office and the interior images in Salon. The businesses and staff in the demos are fictional. Salon shows only interiors with no people in view.
+
+Each demo discloses the use of generative AI in its footer so visitors can distinguish these images from photographs of real people and places. Corp adopted this policy after consulting the following Japanese publications.
+
+### References
+
+- [Aira City, Procedures for Using Generative AI, Article 7, paragraph 3, item 4 on attribution (page 2)](https://www.city.aira.lg.jp/densan/documents/aipolicy.pdf#page=2)
+- [Fukui Prefecture, Guidelines for Using Generative AI, version 3.0, portrait and publicity rights (page 7)](https://www.pref.fukui.lg.jp/doc/dx-suishin/top_d/fil/guideline_Ver3-0.pdf#page=7)
+- [Study Group on Intellectual Property Rights in the AI Era, Interim Report, labeling and provenance of AI-generated content (page 37)](https://www.cas.go.jp/jp/seisakukaigi/titeki2/chitekizaisan2024/0528_ai.pdf#page=37)
 
 ## Theme development
 

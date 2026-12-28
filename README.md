@@ -64,7 +64,7 @@ theme = "corp"
 design = "office"
 description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
 preview = true
-footerNote = "架空の事務所を用いたデモサイトです"
+footerNote = "架空の行政書士事務所を題材にしたデモサイトです。掲載画像は生成AIで作成しました。"
 privacyPage = "/privacy"
 contactPage = "/contact"
 ```
@@ -235,6 +235,18 @@ surface = "#f4ede4"    # Office の業務紹介、Salon のメイン写真横の
 - [ ] 検索結果に掲載する場合は `preview = true` を削除した
 
 サイトのルートで `hugo` を実行し、生成された `public/` の中身を[公開先](https://gohugo.io/host-and-deploy/)に配置します。
+
+## 生成AIの利用について
+
+Office の相談室と Salon の店内の画像は生成AIで作成しました。デモに登場する事業者やスタッフは架空です。Salon には人物の写っていない店内画像だけを掲載しています。
+
+画像の作成方法を伝え、実際の写真との混同を防ぐため、各デモのフッターに生成AIの利用を明記しています。これは以下の資料を参考に、Corp が独自に定めた方針です。
+
+### 参考資料
+
+- [姶良市「生成AIの利用に関する実施手順」第7条第3項第4号「出典の明記」（2ページ）](https://www.city.aira.lg.jp/densan/documents/aipolicy.pdf#page=2)
+- [福井県「福井県生成AI利用ガイドライン Ver.3.0」肖像権・パブリシティ権侵害（7ページ）](https://www.pref.fukui.lg.jp/doc/dx-suishin/top_d/fil/guideline_Ver3-0.pdf#page=7)
+- [AI時代の知的財産権検討会「中間とりまとめ」AI生成物の表示と来歴管理（37ページ）](https://www.cas.go.jp/jp/seisakukaigi/titeki2/chitekizaisan2024/0528_ai.pdf#page=37)
 
 ## テーマの開発
 

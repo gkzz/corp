@@ -2,8 +2,8 @@
 title = "ホーム"
 label = "Hair salon  /  Sample"
 headline = ["髪に、余白を。", "朝に、ゆとりを。"]
-heroImage = "bob.png"
-heroAlt = "顔まわりに軽さを出したブラウンのショートボブ"
+heroImage = "chair.png"
+heroAlt = "日差しが入る店内の茶色いセット椅子と鏡"
 servicesPage = "/menu"
 aboutPage = "/studio"
 +++

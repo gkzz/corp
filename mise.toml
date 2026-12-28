@@ -42,7 +42,14 @@ run = "pnpm install --frozen-lockfile --ignore-scripts"
 [tasks."test:prepare"]
 hide = true
 depends = ["build", "build:salon", "test:install"]
-run = "hugo --source tests/fixtures/consumer --panicOnWarning --cleanDestinationDir"
+run = '''
+set -eu
+hugo --source tests/fixtures/consumer --panicOnWarning --cleanDestinationDir
+for design in office salon; do
+  hugo --source "examples/$design" --config "{{vars.demoConfig}},../../tests/fixtures/colors/hugo.toml" \
+    --destination "$PWD/tests/fixtures/colors/public/$design" --panicOnWarning --cleanDestinationDir
+done
+'''
 
 [tasks.test]
 depends = ["test:prepare"]

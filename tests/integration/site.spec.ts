@@ -101,6 +101,16 @@ test('Consumer colors override the theme without importing demo settings', async
 })
 
 for (const site of [office, salon]) {
+  test(`Custom colors override the ${site.id} preset`, async ({ page }) => {
+    await openPage(page, { ...site, root: `tests/fixtures/colors/public/${site.id}` }, '')
+    // An untouched color confirms that the preset itself is still loaded.
+    await expect(page.locator('body')).toHaveCSS('color', site === office ? 'rgb(25, 59, 49)' : 'rgb(54, 41, 35)')
+    await expect(page.locator('.main-nav .cta')).toHaveCSS('background-color', 'rgb(102, 51, 68)')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 249, 247)')
+    const surface = site === office ? 'section:has(.services)' : '.hero'
+    await expect(page.locator(surface)).toHaveCSS('background-color', 'rgb(245, 237, 237)')
+  })
+
   test(`The ${site.id} demo serves both hero sizes locally`, async ({ page }) => {
     await openPage(page, site, '')
     const photo = page.locator('img.hero-photo')

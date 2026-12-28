@@ -1,6 +1,6 @@
 # Salon
 
-2席の美容室「福来る」を想定したデモです。店舗、スタッフ、価格は架空です。ヘアスタイルと店内の画像はこのデモ用に生成しました。
+2席の美容室「福来る」を想定したデモです。店舗、スタッフ、価格は架空です。店内の画像は生成AIで作成しました。
 
 ## 手元で見る
 
@@ -24,7 +24,7 @@ theme = "corp"
 design = "salon"
 description = "見本県七福市にある架空の美容室「福来る」のデモサイトです。メニューと料金、スタイリスト、営業時間をご案内します。"
 preview = true
-footerNote = "架空の美容室のデモサイトです。予約は受け付けていません。"
+footerNote = "架空の美容室のデモです。店内の画像は生成AIで作成しました。予約は受け付けていません。"
 contactPage = "/reserve"
 ```
 
@@ -34,7 +34,7 @@ contactPage = "/reserve"
 
 | 変更する内容 | ファイル | 編集箇所 |
 | --- | --- | --- |
-| 見出しとヘアスタイル写真 | [content/_index.md](content/_index.md) | `headline`、`heroImage`、`heroAlt` |
+| 見出しと店内画像 | [content/_index.md](content/_index.md) | `headline`、`heroImage`、`heroAlt` |
 | 施術名、料金、所要時間 | [content/menu.md](content/menu.md) | 各 `[[offerings]]` の `title`、`price`、`text` |
 | 店内写真と紹介文 | [content/studio.md](content/studio.md) | `studioImage`、`studioAlt`、`summary` |
 | スタイリスト、営業時間、所在地 | [content/studio.md](content/studio.md) | 本文 |
