@@ -34,7 +34,7 @@
   <section class="wrap section">
     {{ with .Params.label }}<div class="label">{{ . }}</div>{{ end }}
     <h2>{{ .Title }}</h2>
-    {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+    {{ with .RawSummary }}<p>{{ . }}</p>{{ end }}
     <a class="link" href="{{ .RelPermalink }}">{{ .Params.linkText | default .Title }} →</a>
   </section>
   {{ end }}

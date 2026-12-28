@@ -1,12 +1,12 @@
 [tools]
-hugo-extended = "0.172.2"
+hugo = "0.172.2"
 go = "1.27.5"
 
 [tasks.build]
 description = "Build the Hugo demo site in dist/"
 run = '''
 set -eu
-hugo version | grep -F '+extended'
+hugo version
 rm -rf -- "$PWD/dist"
 hugo --source examples/demo-1 --destination "$PWD/dist" --minify --panicOnWarning
 '''

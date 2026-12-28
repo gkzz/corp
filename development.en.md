@@ -5,7 +5,7 @@
 ## Setup and local preview
 
 Install [mise](https://mise.jdx.dev/) and run these commands from the repository root.
-`mise install` installs the Hugo Extended and Go versions in [mise.toml](mise.toml).
+`mise install` installs the Hugo and Go versions in [mise.toml](mise.toml).
 
 ```sh
 mise install
