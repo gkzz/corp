@@ -12,9 +12,9 @@ Corp は、小規模な事業者向けの Hugo テーマです。事業内容や
 
 ## デザイン・デモ一覧
 
-| デザイン | 用途 | デモ | ソースコード |
-| --- | --- | --- | --- |
-| Office | 士業・事務所 | [デモを見る](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
+| デザイン | 用途 | `params.design` | デモ | ソースコード |
+| --- | --- | --- | --- | --- |
+| Office | 士業・事務所 | `office` | [デモを見る](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
 
 テーマ名は `corp` です。デザインは `hugo.toml` でデモのディレクトリと同じ名前を指定します。
 
@@ -81,11 +81,25 @@ hugo new project quickstart
 cd quickstart
 git init
 git submodule add https://github.com/gkzz/corp themes/corp
-echo 'theme = "corp"' >> hugo.toml
+```
+
+`quickstart/hugo.toml` を次の内容で置き換えます。URL、サイト名、言語は自分のサイトに合わせてください。
+
+```toml
+baseURL = "https://example.org/"
+title = "サンプル株式会社"
+defaultContentLanguage = "ja"
+hasCJKLanguage = true
+theme = "corp"
+```
+
+```sh
 hugo server
 ```
 
-既存サイトでは、サイトのルートで `git submodule add` の行を実行し、既存の設定の最上位に `theme = "corp"` を指定します。デザインを省略すると標準のスタイルでサイト名が表示されます。
+最小構成では、標準のスタイルでサイト名が表示されます。Office デモから始めると、写真や取扱業務、よくある質問も表示されます。
+
+既存サイトでは、サイトのルートで `git submodule add` の行を実行し、既存の設定の最上位に `theme = "corp"` を指定します。
 
 ## サイトの編集方法
 
@@ -139,7 +153,16 @@ my-site/
    本日よりご相談を受け付けます。
    ```
 
-3. `content/_index.md` の先頭の `+++` の直後に `newsPage = "/news"` を追加します。トップページには日付の新しい順に最大3件が表示されます。
+3. `content/_index.md` がある場合は、先頭の `+++` の直後に `newsPage = "/news"` を追加します。ファイルがない場合は、次の内容で `content/_index.md` を作成します。
+
+   ```toml
+   +++
+   title = "ホーム"
+   newsPage = "/news"
+   +++
+   ```
+
+トップページには日付の新しい順に最大3件が表示されます。
 
 ## 設定リファレンス
 
@@ -182,6 +205,9 @@ my-site/
 ## 公開前のチェックリスト
 
 - [ ] `baseURL` を公開先の URL に変更した
+- [ ] サイトの説明文（`params.description`）を変更した
+- [ ] トップページの `label` を変更または削除した
+- [ ] 画像の代替テキスト（`heroAlt`）を変更した
 - [ ] サイト名を変更した
 - [ ] 事業者情報を変更した
 - [ ] 問い合わせ先と受付案内を変更した

@@ -12,9 +12,9 @@ Corp is a Hugo theme for small businesses. It brings together information about 
 
 ## Designs and demos
 
-| Design | Use | Demo | Source |
-| --- | --- | --- | --- |
-| Office | Professional services and offices | [View demo](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
+| Design | Use | `params.design` | Demo | Source |
+| --- | --- | --- | --- | --- |
+| Office | Professional services and offices | `office` | [View demo](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
 
 The theme name is `corp`. In `hugo.toml`, set the design to the same name as its demo directory.
 
@@ -81,11 +81,24 @@ hugo new project quickstart
 cd quickstart
 git init
 git submodule add https://github.com/gkzz/corp themes/corp
-echo 'theme = "corp"' >> hugo.toml
+```
+
+Replace the contents of `quickstart/hugo.toml` with the following settings. Use your own URL, site name and language.
+
+```toml
+baseURL = "https://example.org/"
+title = "Example Company"
+defaultContentLanguage = "en"
+theme = "corp"
+```
+
+```sh
 hugo server
 ```
 
-For an existing site, run the `git submodule add` command from the site root and add `theme = "corp"` at the top level of the existing configuration. If you omit the design, the default style displays your site name.
+The minimal site shows your site name in the default style. The Office demo includes a photo, services and an FAQ.
+
+For an existing site, run the `git submodule add` command from the site root and add `theme = "corp"` at the top level of the existing configuration.
 
 ## Editing your site
 
@@ -124,7 +137,7 @@ See the [Office editing examples](examples/office/README.md) as well.
 
    ```toml
    +++
-   title = "お知らせ"
+   title = "News"
    weight = 4
    +++
    ```
@@ -133,13 +146,22 @@ See the [Office editing examples](examples/office/README.md) as well.
 
    ```markdown
    +++
-   title = "開業のお知らせ"
+   title = "Opening announcement"
    date = 2026-01-15
    +++
-   本日よりご相談を受け付けます。
+   We now accept consultation requests.
    ```
 
-3. Add `newsPage = "/news"` immediately after the opening `+++` in `content/_index.md`. The home page shows up to three posts, newest first.
+3. If `content/_index.md` exists, add `newsPage = "/news"` immediately after the opening `+++`. Otherwise, create `content/_index.md` with these contents.
+
+   ```toml
+   +++
+   title = "Home"
+   newsPage = "/news"
+   +++
+   ```
+
+The home page shows up to three posts, newest first.
 
 ## Configuration reference
 
@@ -182,6 +204,9 @@ The demo’s `go.mod` uses `replace` to point two directories up to the theme. D
 ## Pre-launch checklist
 
 - [ ] Set `baseURL` to the public URL
+- [ ] Update the site description (`params.description`)
+- [ ] Change or remove the home page `label`
+- [ ] Update the image alternative text (`heroAlt`)
 - [ ] Change the site name
 - [ ] Update the business information
 - [ ] Update the contact details and response guidance
