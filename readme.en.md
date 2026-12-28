@@ -5,7 +5,7 @@
 Corp is a Hugo theme for small businesses without dedicated IT staff.
 Present your company, services, news and contact details on a site that’s easy to read on smartphones.
 
-## [Live demo](https://corp.gkzz.dev/)
+## [Live demo](https://corp.gkzz.dev/office/)
 
 The demo features a fictional administrative scrivener’s office in Japan. All details are examples.
 
@@ -48,18 +48,18 @@ See the development guide for [other installation methods](development.en.md#oth
 
 ## Corp settings
 
-| Setting in [hugo.toml](examples/demo-1/hugo.toml) | Effect |
+| Setting in [hugo.toml](examples/office/hugo.toml) | Effect |
 | --- | --- |
-| `params.design = "grove"` | Uses the demo’s design. |
+| `params.design = "office"` | Uses the demo’s design. |
 | `params.contactPage` | Shows the specified page as a button in the navigation menu. |
-| `params.email` | Shows the email address on the [contact page](examples/demo-1/content/contact.md) (`contact = true`). If empty, the page shows its `notice`. |
+| `params.email` | Shows the email address on the [contact page](examples/office/content/contact.md) (`contact = true`). If empty, the page shows its `notice`. |
 | `params.privacyPage` | Links to the privacy policy from the footer and contact page. |
 
 Set a positive `weight` in a page’s front matter to include it in the menu.
-The [home page](examples/demo-1/content/_index.md) supports these settings.
+The [home page](examples/office/content/_index.md) supports these settings.
 
 - `headline` replaces the site title as the heading. Use `faq` for questions and answers.
-- `servicesPage` and `aboutPage` pull in `offerings` from [services](examples/demo-1/content/services.md) and `summary` from [about](examples/demo-1/content/about.md).
+- `servicesPage` and `aboutPage` pull in `offerings` from [services](examples/office/content/services.md) and `summary` from [about](examples/office/content/about.md).
 - Set `newsPage` to the news section to show the three latest posts.
 
 **Before [publishing](https://gohugo.io/host-and-deploy/)**

@@ -80,7 +80,7 @@ def check(root, base, expected, *, labels, contact=None, allow_extra=False):
 demo = {"index.html"} | {
     f"{p}/index.html" for p in ("about", "services", "contact", "privacy")
 }
-check(Path("examples/demo-1/public"), "http://localhost:1313/demo-1/", demo,
+check(Path("dist"), "http://localhost:1313/office/", demo,
       labels=("本文へ", "メイン"), contact="contact/", allow_extra=True)
 
 with TemporaryDirectory() as temp:
