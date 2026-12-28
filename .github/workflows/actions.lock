@@ -29,7 +29,7 @@ dependencies:
         repo_id: 192625955
     'gkzz/vee@main':
         ref: 'main'
-        commit: 'sha1-331b1b4919418d3d2f58720b10d5e65a4aa0060b'
+        commit: 'sha1-ec6a363d23f25a9f280b181fdab78d3c8d539be3'
         owner_id: 38461277
         repo_id: 1486513884
     'jdx/mise-action@v5.7.0':
