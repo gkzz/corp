@@ -2,74 +2,197 @@
 
 [日本語](README.md) | English
 
-Corp is a Hugo theme for small businesses without dedicated IT staff.
-Present your company, services, news and contact details on a site that’s easy to read on smartphones.
-
-## [Live demo](https://corp.gkzz.dev/office/)
-
-The demo features a fictional administrative scrivener’s office in Japan. All details are examples.
-
-[![15-second preview of a professional services website built with Corp](docs/corp-demo-15s.en.gif)](docs/corp-demo-15s.en.gif)
+Corp is a Hugo theme for small businesses. It brings together information about your services and contact details in a site that is easy to read on smartphones.
 
 ## Features
 
-- Highlight services and frequently asked questions on the home page.
-- Link to maps, booking services and social media.
-- Edit content in Markdown. The site runs without JavaScript or a database.
+- Show your services, frequently asked questions and latest news on the home page.
+- Edit page content in Markdown and link to maps or booking services.
+- The site is static, so it does not need JavaScript or a database to display pages.
+
+## Designs and demos
+
+| Design | Use | Demo | Source |
+| --- | --- | --- | --- |
+| Office | Professional services and offices | [View demo](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
+
+The theme name is `corp`. In `hugo.toml`, set the design to the same name as its demo directory.
+
+```toml
+[params]
+design = "office"
+```
+
+[![15-second preview of a fictional administrative scrivener’s office](docs/corp-demo-15s.en.gif)](docs/corp-demo-15s.en.gif)
 
 ## Installation
 
-Install [Hugo](https://gohugo.io/installation/) and Git.
-These commands follow Hugo’s [Quick start](https://gohugo.io/getting-started/quick-start/) to create a site with Corp.
+### Requirements
+
+Install [Hugo](https://gohugo.io/installation/) (verified with standard edition 0.172.2) and Git. Choose either of the following methods.
+
+### Create a site from the demo (recommended)
+
+Add the theme to a new site, then copy the Office demo’s content and image. All information in the demo is fictional.
+
+```sh
+hugo new project my-site
+cd my-site
+git init
+git submodule add https://github.com/gkzz/corp themes/corp
+cp -R themes/corp/examples/office/content/. content/
+cp -R themes/corp/examples/office/assets/. assets/
+```
+
+**Replace** the contents of `my-site/hugo.toml` with the following settings. The sample labels and search exclusion remain in place so you can preview a site with the same appearance as the demo.
+
+```toml
+baseURL = "https://example.org/"
+title = "福来る行政書士事務所（サンプル）"
+defaultContentLanguage = "ja"
+hasCJKLanguage = true
+disableKinds = ["taxonomy", "term"]
+timeZone = "Asia/Tokyo"
+theme = "corp"
+
+[params]
+design = "office"
+description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
+preview = true
+footerNote = "架空の事務所を用いたデモサイトです"
+privacyPage = "/privacy"
+contactPage = "/contact"
+```
+
+```sh
+hugo server
+```
+
+Open the URL shown in the terminal and check that the office photo, services and frequently asked questions appear. Press Ctrl+C to stop the server.
+
+### Start with a minimal site
+
+If you are preparing your own text and images, follow Hugo’s [Quick start](https://gohugo.io/getting-started/quick-start/) and add only the theme.
 
 ```sh
 hugo new project quickstart
 cd quickstart
 git init
 git submodule add https://github.com/gkzz/corp themes/corp
-echo "theme = 'corp'" >> hugo.toml
+echo 'theme = "corp"' >> hugo.toml
 hugo server
 ```
 
-Open the URL in your terminal output.
-Edit your existing `hugo.toml` as shown below, using your site’s URL for `baseURL` and its name for `title`.
+For an existing site, run the `git submodule add` command from the site root and add `theme = "corp"` at the top level of the existing configuration. If you omit the design, the default style displays your site name.
 
-```toml
-baseURL = 'https://example.org/'
-locale = 'en-US'
-defaultContentLanguage = 'en'
-title = 'Example Company'
-theme = 'corp'
+## Editing your site
+
+### Directory structure
+
+```text
+my-site/
+├── hugo.toml
+├── content/      # Page content and settings
+├── assets/       # Images
+└── themes/corp/  # Git submodule
 ```
 
-The `title` appears in the browser tab, header, home page heading and footer.
+Edit the files in your site. Leave `themes/corp/` as it is so you can update the theme separately.
 
-See the development guide for [other installation methods](development.en.md#other-installation-methods).
+### Files to edit
 
-## Corp settings
+| What you want to change | File to edit | Setting or content |
+| --- | --- | --- |
+| Site name and URL | `hugo.toml` | `title`, `baseURL` |
+| Design | `hugo.toml` | `params.design` |
+| Email address | `hugo.toml` | `params.email` |
+| Home page heading | `content/_index.md` | `headline` |
+| Frequently asked questions | `content/_index.md` | `faqTitle`, `[[faq]]` |
+| Business introduction | `content/about.md` | `summary` and page content |
+| Services | `content/services.md` | `[[offerings]]` and page content |
+| Contact page | `content/contact.md` | `notice` and page content |
+| Privacy policy | `content/privacy.md` | Page content |
+| Images | `assets/` | Also update `heroImage` and `heroAlt` in `content/_index.md` |
 
-| Setting in [hugo.toml](examples/office/hugo.toml) | Effect |
+See the [Office editing examples](examples/office/README.md) as well.
+
+### Adding news
+
+1. Create `content/news/_index.md` and add these settings at the top.
+
+   ```toml
+   +++
+   title = "お知らせ"
+   weight = 4
+   +++
+   ```
+
+2. Write a post in `content/news/open.md`.
+
+   ```markdown
+   +++
+   title = "開業のお知らせ"
+   date = 2026-01-15
+   +++
+   本日よりご相談を受け付けます。
+   ```
+
+3. Add `newsPage = "/news"` immediately after the opening `+++` in `content/_index.md`. The home page shows up to three posts, newest first.
+
+## Configuration reference
+
+### hugo.toml
+
+Add the trailing slash to the public URL in `baseURL`. The `title` is the site name shown in the header and footer. Add the following settings under `[params]`.
+
+| Setting | Purpose |
 | --- | --- |
-| `params.design = "office"` | Uses the demo’s design. |
-| `params.contactPage` | Shows the specified page as a button in the navigation menu. |
-| `params.email` | Shows the email address on the [contact page](examples/office/content/contact.md) (`contact = true`). If empty, the page shows its `notice`. |
-| `params.privacyPage` | Links to the privacy policy from the footer and contact page. |
+| `design` | Set to `"office"` to use the Office colors and logo |
+| `description` | Description used when a page has no page-specific description or summary |
+| `contactPage` | Path to the page shown as a button in the navigation |
+| `email` | Address shown on the contact page. When unset, the page shows `notice` |
+| `privacyPage` | Path to the page linked from the footer and contact page |
+| `preview` | Set to `true` to output `noindex` for search engines. This does not restrict access |
+| `footerNote` | Note shown alongside the copyright notice |
 
-Set a positive `weight` in a page’s front matter to include it in the menu.
-The [home page](examples/office/content/_index.md) supports these settings.
+### Front matter
 
-- `headline` replaces the site title as the heading. Use `faq` for questions and answers.
-- `servicesPage` and `aboutPage` pull in `offerings` from [services](examples/office/content/services.md) and `summary` from [about](examples/office/content/about.md).
-- Set `newsPage` to the news section to show the three latest posts.
+This is the section surrounded by `+++` at the start of each Markdown file. Pages with a positive `weight` appear in the menu.
 
-**Before [publishing](https://gohugo.io/host-and-deploy/)**
+- The home page’s `headline` is an array of strings, one per line. If omitted, the site name is shown.
+- `servicesPage` and `aboutPage` load `offerings` and `summary` from the specified pages.
+- Set `contact = true` on the contact page.
 
-If you reuse the demo, replace the sample business name, content and `params.footerNote`, and set `baseURL` to your public URL.
-`params.preview = true` adds `noindex`. Remove this setting to allow search engines to index your site.
+### Demo settings and your site settings
+
+| Item | Demo in this repository | Your site |
+| --- | --- | --- |
+| Theme loading | Hugo Modules | Git submodule |
+| Theme setting | `[[module.imports]]` | `theme = "corp"` |
+| `go.mod` | Required | Not needed |
+| `replace` | For local development | Not needed |
+| `baseURL` | `http://localhost:1313/office/` | Your public URL |
+| `params.preview` | `true` | Remove it if you want search indexing |
+| `params.footerNote` | Sample notice | Change or remove it |
+
+The demo’s `go.mod` uses `replace` to point two directories up to the theme. Do not copy its `go.mod` or the module settings from the demo’s `hugo.toml` into your site.
+
+## Pre-launch checklist
+
+- [ ] Set `baseURL` to the public URL
+- [ ] Change the site name
+- [ ] Update the business information
+- [ ] Update the contact details and response guidance
+- [ ] Replace the sample text and images
+- [ ] Review the privacy policy
+- [ ] Remove or change the sample `footerNote`
+- [ ] Remove `preview = true` if you want the site listed in search results
+
+Run `hugo` from your site root, then place the generated `public/` directory contents at your [hosting provider](https://gohugo.io/host-and-deploy/).
 
 ## Theme development
 
-See the [development guide](development.en.md) for local previews and tests.
+The [development guide](development.en.md) covers local previews, tests and using Hugo Modules.
 
 ## License
 

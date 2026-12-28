@@ -27,7 +27,7 @@ The [demo’s go.mod](examples/office/go.mod) uses that same name to locate Corp
 - `replace github.com/gkzz/corp => ../..` redirects Corp to a local directory. From `examples/office/`, `../..` points two levels up to the repository root.
 
 This lets you preview changes to the root `layouts/` and `assets/` directories before you push to GitHub.
-Give each new demo a unique module name and point its `replace` directive at the repository root.
+For each demo, use the same lowercase name for `examples/<name>/`, `params.design`, the URL path, the module name suffix and the test ID. Keep `replace` pointing at the repository root.
 
 Your own site does not need the demo’s `replace` directive.
 
