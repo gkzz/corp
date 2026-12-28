@@ -12,19 +12,19 @@ mise install
 mise run dev
 ```
 
-<http://localhost:1313/demo-1/> を開いて変更を確認します。Ctrl+C で終了します。
+<http://localhost:1313/office/> を開いて変更を確認します。Ctrl+C で終了します。
 
 ## デモがローカルのテーマを読み込む仕組み
 
-デモの [hugo.toml](examples/demo-1/hugo.toml) では、`[[module.imports]]` に Hugo が読み込むテーマを指定します。
+デモの [hugo.toml](examples/office/hugo.toml) では、`[[module.imports]]` に Hugo が読み込むテーマを指定します。
 `path = "github.com/gkzz/corp"` はテーマの [go.mod](go.mod) にあるモジュール名と一致します。
 
-[デモの go.mod](examples/demo-1/go.mod) は、同じモジュール名を使って Corp の参照先を決めます。
+[デモの go.mod](examples/office/go.mod) は、同じモジュール名を使って Corp の参照先を決めます。
 
-- `module github.com/gkzz/corp/examples/demo-1` はデモを独立したモジュールとして定義します。これでデモ自身の依存関係をテーマと分けて管理できます。
+- `module github.com/gkzz/corp/examples/office` はデモを独立したモジュールとして定義します。これでデモ自身の依存関係をテーマと分けて管理できます。
 - `go 1.22` はデモに必要な Go の最低バージョンを指定します。
 - `require github.com/gkzz/corp v0.0.0` はデモが Corp に依存することを宣言します。`v0.0.0` はローカルのテーマを使うための仮のバージョンです。
-- `replace github.com/gkzz/corp => ../..` は Corp の参照先をローカルに切り替えます。`../..` は `examples/demo-1/` から2階層上のリポジトリルートです。
+- `replace github.com/gkzz/corp => ../..` は Corp の参照先をローカルに切り替えます。`../..` は `examples/office/` から2階層上のリポジトリルートです。
 
 このため、GitHub への push 前でも、ルートの `layouts/` や `assets/` の変更をデモで確認できます。
 別のデモを追加するときも、デモ固有のモジュール名を付け、`replace` でルートを指します。

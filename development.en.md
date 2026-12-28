@@ -12,19 +12,19 @@ mise install
 mise run dev
 ```
 
-Open <http://localhost:1313/demo-1/> to preview your changes. Press Ctrl+C to stop the server.
+Open <http://localhost:1313/office/> to preview your changes. Press Ctrl+C to stop the server.
 
 ## How the demo loads the local theme
 
-In the demo’s [hugo.toml](examples/demo-1/hugo.toml), `[[module.imports]]` tells Hugo which theme to load.
+In the demo’s [hugo.toml](examples/office/hugo.toml), `[[module.imports]]` tells Hugo which theme to load.
 The value in `path = "github.com/gkzz/corp"` matches the module name in the theme’s [go.mod](go.mod).
 
-The [demo’s go.mod](examples/demo-1/go.mod) uses that same name to locate Corp.
+The [demo’s go.mod](examples/office/go.mod) uses that same name to locate Corp.
 
-- `module github.com/gkzz/corp/examples/demo-1` gives the demo its own module so it can manage dependencies separately from the theme.
+- `module github.com/gkzz/corp/examples/office` gives the demo its own module so it can manage dependencies separately from the theme.
 - `go 1.22` means the demo requires Go 1.22 or later.
 - `require github.com/gkzz/corp v0.0.0` declares Corp as a dependency. The version `v0.0.0` serves as a placeholder because the demo uses the local theme.
-- `replace github.com/gkzz/corp => ../..` redirects Corp to a local directory. From `examples/demo-1/`, `../..` points two levels up to the repository root.
+- `replace github.com/gkzz/corp => ../..` redirects Corp to a local directory. From `examples/office/`, `../..` points two levels up to the repository root.
 
 This lets you preview changes to the root `layouts/` and `assets/` directories before you push to GitHub.
 Give each new demo a unique module name and point its `replace` directive at the repository root.

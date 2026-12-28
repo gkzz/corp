@@ -1,4 +1,4 @@
-module github.com/gkzz/corp/examples/demo-1
+module github.com/gkzz/corp/examples/office
 
 go 1.22
 

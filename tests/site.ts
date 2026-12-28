@@ -17,10 +17,10 @@ type Site = {
   role: 'demo' | 'consumer'
 }
 
-export const professional: Site = {
-  id: 'professional',
+export const office: Site = {
+  id: 'office',
   role: 'demo',
-  baseURL: 'http://localhost:1313/demo-1/',
+  baseURL: 'http://localhost:1313/office/',
   root: 'dist',
   locale: 'ja-JP',
   requiredPages: ['', 'services/', 'about/', 'contact/', 'privacy/'],
@@ -36,7 +36,7 @@ export const professional: Site = {
 }
 
 export const sites: Site[] = [
-  professional,
+  office,
   {
     id: 'consumer',
     role: 'consumer',

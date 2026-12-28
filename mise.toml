@@ -8,11 +8,11 @@ run = '''
 set -eu
 hugo version
 rm -rf -- "$PWD/dist"
-hugo --source examples/demo-1 --destination "$PWD/dist" --minify --panicOnWarning
+hugo --source examples/office --destination "$PWD/dist" --minify --panicOnWarning
 '''
 
 [tasks.dev]
-run = "hugo server --source examples/demo-1 --disableFastRender"
+run = "hugo server --source examples/office --disableFastRender"
 
 [tasks.check]
 hide = true
@@ -21,8 +21,8 @@ depends = ["build"]
 run = '''
 set -eu
 # Keep the legacy check path until the publishing workflow migrates.
-rm -rf -- examples/demo-1/public
-cp -R dist examples/demo-1/public
+rm -rf -- examples/office/public
+cp -R dist examples/office/public
 python3 tests/check.py
 '''
 

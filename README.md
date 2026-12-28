@@ -5,7 +5,7 @@
 Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo テーマです。
 会社紹介、事業内容、お知らせ、問い合わせ先を、スマートフォンでも読みやすいサイトにまとめられます。
 
-## [デモサイトを見る](https://corp.gkzz.dev/)
+## [デモサイトを見る](https://corp.gkzz.dev/office/)
 
 架空の行政書士事務所のサイトです。掲載情報はすべてサンプルです。
 
@@ -48,18 +48,18 @@ theme = 'corp'
 
 ## Corp の設定
 
-| [hugo.toml](examples/demo-1/hugo.toml) の設定 | 表示への影響 |
+| [hugo.toml](examples/office/hugo.toml) の設定 | 表示への影響 |
 | --- | --- |
-| `params.design = "grove"` | デモと同じデザインを使います。 |
+| `params.design = "office"` | デモと同じデザインを使います。 |
 | `params.contactPage` | 指定したページをメニュー内でボタンとして表示します。 |
-| `params.email` | [問い合わせページ](examples/demo-1/content/contact.md)（`contact = true`）にメールアドレスを表示します。未設定なら `notice` を表示します。 |
+| `params.email` | [問い合わせページ](examples/office/content/contact.md)（`contact = true`）にメールアドレスを表示します。未設定なら `notice` を表示します。 |
 | `params.privacyPage` | フッターと問い合わせページにプライバシーポリシーへのリンクを表示します。 |
 
 各ページの冒頭で `weight` に正の数を指定すると、メニューに掲載できます。
-[トップページ](examples/demo-1/content/_index.md)では、次の項目を設定できます。
+[トップページ](examples/office/content/_index.md)では、次の項目を設定できます。
 
 - `headline` でサイト名に代わる見出しを、`faq` でよくある質問と回答を指定します。
-- `servicesPage` と `aboutPage` で、[事業内容](examples/demo-1/content/services.md)の `offerings` と[会社紹介](examples/demo-1/content/about.md)の `summary` を読み込みます。
+- `servicesPage` と `aboutPage` で、[事業内容](examples/office/content/services.md)の `offerings` と[会社紹介](examples/office/content/about.md)の `summary` を読み込みます。
 - `newsPage` にお知らせの一覧ページを指定すると、最新の3件を表示します。
 
 **[公開](https://gohugo.io/host-and-deploy/)前の確認**

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { openPage, professional } from '../site'
+import { openPage, office } from '../site'
 
-test('Keyboard users can open and close a professional site FAQ', async ({ page }) => {
-  await openPage(page, professional, '')
+test('Keyboard users can open and close an office site FAQ', async ({ page }) => {
+  await openPage(page, office, '')
 
   const faq = page.locator('main details').first()
   const summary = faq.locator('summary')

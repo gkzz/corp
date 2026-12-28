@@ -1,4 +1,4 @@
-baseURL = "http://localhost:1313/demo-1/"
+baseURL = "http://localhost:1313/office/"
 title = "福来る行政書士事務所（サンプル）"
 defaultContentLanguage = "ja"
 hasCJKLanguage = true
@@ -6,7 +6,7 @@ disableKinds = ["taxonomy", "term"]
 timeZone = "Asia/Tokyo"
 
 [params]
-design = "grove"
+design = "office"
 description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
 preview = true
 footerNote = "架空の事務所を用いたデモサイトです"

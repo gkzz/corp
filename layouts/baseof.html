@@ -8,8 +8,8 @@
   {{ if site.Params.preview }}<meta name="robots" content="noindex">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   {{ $style := resources.Get "site.css" }}
-  {{ if eq site.Params.design "grove" }}
-    {{ $style = slice $style (resources.Get "grove.css") | resources.Concat "grove-site.css" }}
+  {{ if eq site.Params.design "office" }}
+    {{ $style = slice $style (resources.Get "office.css") | resources.Concat "office-site.css" }}
   {{ end }}
   {{ with $style | minify | fingerprint }}
     <link rel="stylesheet" href="{{ .RelPermalink }}">
