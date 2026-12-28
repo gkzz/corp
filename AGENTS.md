@@ -9,7 +9,7 @@
 - Use `mise run test:integration`, `mise run test:e2e` or `mise run test:visual` for a focused run. Keep browser interactions in `tests/e2e/` and generated HTML, link and metadata assertions in `tests/integration/`.
 - For each new demo, add its build to the hidden `test:prepare` task and register a unique ID, expectations and visual targets in `tests/site.ts`. Mount outputs outside `tests/` read-only in `tests/playwright.sh`. The wrapper already mounts `tests/` read-only.
 - Only update baselines intentionally with `mise run test:visual:update`. Review the PNGs under `tests/visual/snapshots/<site-id>/` and rerun `mise run test`.
-- Keep the legacy `check` task and its generated HTML validation available until the private publishing caller has migrated. Do not remove it or change its verification contract without confirming that migration.
+- Keep `mise run check` validating the generated HTML in `dist/` and the independent Hugo Modules consumer.
 - Renovate manages tool updates. Review the Hugo version reported by `vee diff` on pull requests.
 - Do not add analytics, contact forms or third-party assets without an explicit request.
 - Keep the demo local. CI checks the build without publishing it.

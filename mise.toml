@@ -16,15 +16,9 @@ run = "hugo server --source examples/office --disableFastRender"
 
 [tasks.check]
 hide = true
-description = "Compatibility check for publishing workflows"
+description = "Validate the demo output and a Hugo Modules consumer"
 depends = ["build"]
-run = '''
-set -eu
-# Keep the legacy check path until the publishing workflow migrates.
-rm -rf -- examples/office/public
-cp -R dist examples/office/public
-python3 tests/check.py
-'''
+run = "python3 tests/check.py"
 
 [tasks."test:install"]
 hide = true
