@@ -9,6 +9,7 @@
     {{ with .Params.label }}<div class="label">{{ . }}</div>{{ end }}
   {{ end }}
   <h1>{{ .Title }}</h1>
+  {{ partial "studio-image.html" . }}
   {{ if .Params.offerings }}{{ partial "services.html" . }}{{ end }}
   <div class="copy">
     {{ if .Params.showSiteTitle }}<p>{{ site.Title }}</p>{{ end }}

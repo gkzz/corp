@@ -1,8 +1,8 @@
 # Repository instructions
 
 - Keep the theme static and build it with the pinned Hugo version in `mise.toml`.
-- Keep shared layouts and assets at the root. Each demo owns its content and settings. The Office demo uses `examples/office/content/` and `examples/office/hugo.toml`.
-- Use the local module replacement in `examples/office/go.mod`. Never copy theme templates into the demo.
+- Keep shared layouts and assets at the root. Put shared demo settings in `hugo.demo.toml` and each demo’s content and site-specific settings in `examples/<name>/`.
+- Use the local module replacement in each demo’s `go.mod`. Never copy theme templates into the demo.
 - Keep layouts accessible and responsive. Prefer Hugo templates, CSS and inline SVG over new dependencies.
 - Keep sample company information clearly marked until the owner replaces it.
 - After changing site content, templates or build settings, run `mise run build` and `mise run test`. `build` prints the Hugo version and builds the Office demo. `test` prepares the consumer fixture and runs integration, E2E and visual checks. It installs pinned test dependencies when needed.

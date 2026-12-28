@@ -31,7 +31,8 @@
 {{ end }}
 {{ with .Params.aboutPage }}
   {{ with site.GetPage . }}
-  <section class="wrap section">
+  <section class="wrap section about">
+    {{ partial "studio-image.html" . }}
     {{ with .Params.label }}<div class="label">{{ . }}</div>{{ end }}
     <h2>{{ .Title }}</h2>
     {{ with .RawSummary }}<p>{{ . }}</p>{{ end }}

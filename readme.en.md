@@ -15,8 +15,9 @@ Corp is a Hugo theme for small businesses. It brings together information about 
 | Design | Use | `params.design` | Demo | Source |
 | --- | --- | --- | --- | --- |
 | Office | Professional services and offices | `office` | [View demo](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
+| Salon | Hair salons | `salon` | [Local preview](development.en.md#setup-and-local-preview) | [examples/salon/](examples/salon/) |
 
-The theme name is `corp`. In `hugo.toml`, set the design to the same name as its demo directory.
+The theme name is `corp`. Choose a design and [customize its colors](#customizing-colors) in your site's `hugo.toml`.
 
 ```toml
 [params]
@@ -34,6 +35,8 @@ If your site uses `design = "grove"`, change it to `design = "office"` to keep t
 Install [Hugo](https://gohugo.io/installation/) (verified with standard edition 0.172.2) and Git. Choose either of the following methods.
 
 ### Create a site from the demo (recommended)
+
+For Salon, replace `examples/office/` with `examples/salon/` in both copy commands and use the [Salon configuration](examples/salon/README.md).
 
 Add the theme to a new site, then copy the Office demo’s content and image. All information in the demo is fictional.
 
@@ -61,7 +64,7 @@ theme = "corp"
 design = "office"
 description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
 preview = true
-footerNote = "架空の事務所を用いたデモサイトです"
+footerNote = "架空の行政書士事務所を題材にしたデモサイトです。掲載画像は生成AIで作成しました。"
 privacyPage = "/privacy"
 contactPage = "/contact"
 ```
@@ -120,6 +123,7 @@ Edit your site files. Keep `themes/corp/` unchanged so you can update the theme 
 | --- | --- | --- |
 | Site name and URL | `hugo.toml` | `title`, `baseURL` |
 | Design | `hugo.toml` | `params.design` |
+| Button and background colors | `hugo.toml` | [`[params.corp.colors]`](#customizing-colors) |
 | Email address | `hugo.toml` | `params.email` |
 | Home page heading | `content/_index.md` | `headline` |
 | Frequently asked questions | `content/_index.md` | `faqTitle`, `[[faq]]` |
@@ -129,7 +133,7 @@ Edit your site files. Keep `themes/corp/` unchanged so you can update the theme 
 | Privacy policy | `content/privacy.md` | Page content |
 | Images | `assets/` | Also update `heroImage` and `heroAlt` in `content/_index.md` |
 
-See the [Office editing examples](examples/office/README.md) as well.
+Page structure varies by demo. See the [Office examples](examples/office/README.md) and [Salon prices, photos and booking instructions](examples/salon/README.md).
 
 ### Adding news
 
@@ -171,13 +175,27 @@ Add the trailing slash to the public URL in `baseURL`. The `title` is the site n
 
 | Setting | Purpose |
 | --- | --- |
-| `design` | Set to `"office"` to use the Office colors and logo |
+| `design` | Choose `"office"` or `"salon"` for the colors, typography, logo and layout |
 | `description` | Description used when a page has no page-specific description or summary |
 | `contactPage` | Path to the page shown as a button in the navigation |
 | `email` | Address shown on the contact page. When unset, the page shows `notice` |
 | `privacyPage` | Path to the page linked from the footer and contact page |
 | `preview` | Set to `true` to output `noindex` for search engines. This does not restrict access |
 | `footerNote` | Note shown alongside the copyright notice |
+
+### Customizing colors
+
+Office and Salon share the same color settings. Append this example to your site's `hugo.toml` and keep only the colors you want to change. The design supplies the default values for all other colors.
+
+```toml
+[params.corp.colors]
+primary = "#70452f"    # Contact or booking button in the navigation
+background = "#fffcf7" # Page background
+surface = "#f4ede4"    # Office services section or Salon hero background
+```
+
+Use `#RRGGBB` values. Choose a dark button color for contrast with the white text.
+Edit the photo and headline in `content/_index.md`. Switching designs preserves your page content.
 
 ### Front matter
 
@@ -195,11 +213,11 @@ This is the section surrounded by `+++` at the start of each Markdown file. Page
 | Theme setting | `[[module.imports]]` | `theme = "corp"` |
 | `go.mod` | Required | Not needed |
 | `replace` | For local development | Not needed |
-| `baseURL` | `http://localhost:1313/office/` | Your public URL |
+| `baseURL` | Local `/office/` or `/salon/` | Your public URL |
 | `params.preview` | `true` | Remove it if you want search indexing |
 | `params.footerNote` | Sample notice | Change or remove it |
 
-The demo’s `go.mod` uses `replace` to point two directories up to the theme. Do not copy its `go.mod` or the module settings from the demo’s `hugo.toml` into your site.
+Each demo combines [shared settings](hugo.demo.toml) with its own `hugo.toml`. The `replace` directive in `go.mod` points two directories up to the theme. For Git submodules, use the installation examples and skip copying these configuration files.
 
 ## Pre-launch checklist
 
@@ -216,6 +234,18 @@ The demo’s `go.mod` uses `replace` to point two directories up to the theme. D
 - [ ] Remove `preview = true` if you want the site listed in search results
 
 Run `hugo` from your site root, then place the generated `public/` directory contents at your [hosting provider](https://gohugo.io/host-and-deploy/).
+
+## Use of generative AI
+
+We used generative AI to create the consultation room image in Office and the interior images in Salon. The businesses and staff in the demos are fictional. Salon shows only interiors with no people in view.
+
+Each demo discloses the use of generative AI in its footer so visitors can distinguish these images from photographs of real people and places. Corp adopted this policy after consulting the following Japanese publications.
+
+### References
+
+- [Aira City, Procedures for Using Generative AI, Article 7, paragraph 3, item 4 on attribution (page 2)](https://www.city.aira.lg.jp/densan/documents/aipolicy.pdf#page=2)
+- [Fukui Prefecture, Guidelines for Using Generative AI, version 3.0, portrait and publicity rights (page 7)](https://www.pref.fukui.lg.jp/doc/dx-suishin/top_d/fil/guideline_Ver3-0.pdf#page=7)
+- [Study Group on Intellectual Property Rights in the AI Era, Interim Report, labeling and provenance of AI-generated content (page 37)](https://www.cas.go.jp/jp/seisakukaigi/titeki2/chitekizaisan2024/0528_ai.pdf#page=37)
 
 ## Theme development
 

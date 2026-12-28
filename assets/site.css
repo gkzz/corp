@@ -265,6 +265,8 @@ h3 {
 }
 
 /* Content */
+.studio-photo { width: 100%; height: auto; display: block; }
+
 .copy {
   max-width: 45em;
   margin-top: var(--space-section);

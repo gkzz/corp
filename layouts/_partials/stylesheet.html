@@ -1,0 +1,22 @@
+{{ $style := resources.Get "site.css" }}
+{{ $design := site.Params.design }}
+{{ if or (eq $design "office") (eq $design "salon") }}
+  {{ $preset := resources.Get (printf "%s.css" $design) }}
+  {{ $style = slice $style $preset | resources.Concat (printf "%s-site.css" $design) }}
+{{ end }}
+
+{{ with site.Params.corp.colors }}
+  {{ $rules := "" }}
+  {{ range $key, $color := . }}
+    {{ if not (in (slice "primary" "background" "surface") $key) }}
+      {{ errorf "Unsupported params.corp.colors key: %s" $key }}
+    {{ else if not (findRE "^#[0-9A-Fa-f]{6}$" (printf "%v" $color)) }}
+      {{ errorf "Expected #RRGGBB for params.corp.colors.%s" $key }}
+    {{ else }}
+      {{ $rules = printf "%s--color-%s:%s;" $rules $key $color }}
+    {{ end }}
+  {{ end }}
+  {{ $colors := resources.FromString "corp-colors.css" (printf ":root{%s}" $rules) }}
+  {{ $style = slice $style $colors | resources.Concat "corp-custom.css" }}
+{{ end }}
+{{ return $style }}

@@ -14,9 +14,18 @@ mise run dev
 
 Open <http://localhost:1313/office/> to preview your changes. Press Ctrl+C to stop the server.
 
+To preview Salon, stop the Office server, run `mise run dev:salon` and open <http://localhost:1313/salon/>.
+
 ## How the demo loads the local theme
 
-In the demo’s [hugo.toml](examples/office/hugo.toml), `[[module.imports]]` tells Hugo which theme to load.
+Build and preview tasks pass `demoConfig` from [mise.toml](mise.toml) to Hugo's `--config` option. Hugo resolves these two files relative to the demo directory.
+
+- [hugo.demo.toml](hugo.demo.toml) defines the language, time zone, disabled taxonomy pages, search exclusion and theme import for all demos.
+- [Office](examples/office/hugo.toml) and [Salon](examples/salon/hugo.toml) each specify their URL, site name, design and page links.
+
+See the [color settings](readme.en.md#customizing-colors). Try them in the shared file for both demos or in one demo's `hugo.toml` for that demo alone.
+
+In the shared file, `[[module.imports]]` tells Hugo which theme to load.
 The value in `path = "github.com/gkzz/corp"` matches the module name in the theme’s [go.mod](go.mod).
 
 The [demo’s go.mod](examples/office/go.mod) uses that same name to locate Corp.
@@ -40,6 +49,7 @@ Tests require Docker. See [mise.toml](mise.toml) for the command definitions.
 | Command | Purpose |
 | --- | --- |
 | `mise run build` | Recreate `dist/` and build the demo there |
+| `mise run build:salon` | Build Salon in `examples/salon/public/` |
 | `mise run test` | Run all integration, end-to-end and visual tests |
 | `mise run test:integration` | Check generated HTML and links |
 | `mise run test:e2e` | Check browser interactions |

@@ -1,0 +1,8 @@
+baseURL = "http://localhost:1313/salon/"
+title = "福来る"
+
+[params]
+design = "salon"
+description = "見本県七福市にある架空の美容室「福来る」のデモサイトです。メニューと料金、スタイリスト、営業時間をご案内します。"
+footerNote = "架空の美容室のデモです。店内の画像は生成AIで作成しました。予約は受け付けていません。"
+contactPage = "/reserve"

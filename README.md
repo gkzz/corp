@@ -15,8 +15,9 @@ Corp は、小規模な事業者向けの Hugo テーマです。事業内容や
 | デザイン | 用途 | `params.design` | デモ | ソースコード |
 | --- | --- | --- | --- | --- |
 | Office | 士業・事務所 | `office` | [デモを見る](https://corp.gkzz.dev/office/) | [examples/office/](examples/office/) |
+| Salon | 美容室 | `salon` | [ローカルで見る](examples/salon/README.md#手元で見る) | [examples/salon/](examples/salon/) |
 
-テーマ名は `corp` です。デザインは `hugo.toml` でデモのディレクトリと同じ名前を指定します。
+テーマ名は `corp` です。自分のサイトの `hugo.toml` でデザインを選び、[配色を調整](#配色の調整)できます。
 
 ```toml
 [params]
@@ -34,6 +35,8 @@ design = "office"
 [Hugo](https://gohugo.io/installation/)（標準版 0.172.2 で確認）と Git を用意します。以下のどちらかの手順を選んでください。
 
 ### デモをベースにサイトを作る（推奨）
+
+Salon を使う場合は、以下のコピー元と設定を [Salon の例](examples/salon/README.md#自分のサイトで使う)に合わせてください。
 
 新しいサイトにテーマを登録し、Office の文章と画像をコピーします。掲載情報はすべて架空のものです。
 
@@ -61,7 +64,7 @@ theme = "corp"
 design = "office"
 description = "見本県七福市の架空の行政書士事務所を題材にした Corp のデモサイトです。"
 preview = true
-footerNote = "架空の事務所を用いたデモサイトです"
+footerNote = "架空の行政書士事務所を題材にしたデモサイトです。掲載画像は生成AIで作成しました。"
 privacyPage = "/privacy"
 contactPage = "/contact"
 ```
@@ -121,6 +124,7 @@ my-site/
 | --- | --- | --- |
 | サイト名・URL | `hugo.toml` | `title`、`baseURL` |
 | デザイン | `hugo.toml` | `params.design` |
+| ボタンの色・背景色 | `hugo.toml` | [`[params.corp.colors]`](#配色の調整) |
 | メールアドレス | `hugo.toml` | `params.email` |
 | トップページの見出し | `content/_index.md` | `headline` |
 | よくある質問 | `content/_index.md` | `faqTitle`、`[[faq]]` |
@@ -130,7 +134,7 @@ my-site/
 | プライバシーポリシー | `content/privacy.md` | 本文 |
 | 画像 | `assets/` | `content/_index.md` の `heroImage` と `heroAlt` も更新 |
 
-[Office の編集例](examples/office/README.md)も参照してください。
+ページの構成はデモによって異なります。[Office の編集例](examples/office/README.md)と [Salon の料金・写真・予約案内の編集例](examples/salon/README.md#編集するファイル)を参照してください。
 
 ### お知らせの追加方法
 
@@ -172,13 +176,27 @@ my-site/
 
 | 設定 | 役割 |
 | --- | --- |
-| `design` | `"office"` で Office の配色とロゴを使用 |
+| `design` | `"office"` または `"salon"` で配色、書体、ロゴ、レイアウトを選択 |
 | `description` | ページ固有の説明や要約がない場合の説明文 |
 | `contactPage` | メニュー内でボタンにするページのパス |
 | `email` | 問い合わせページに表示するアドレス。未設定時は `notice` を表示 |
 | `privacyPage` | フッターと問い合わせページからリンクするページのパス |
 | `preview` | `true` で検索エンジン向けに `noindex` を出力。アクセス制限はかかりません |
 | `footerNote` | 著作権表示に添える注記 |
+
+### 配色の調整
+
+Office と Salon は同じ設定で色を調整できます。自分の `hugo.toml` の末尾に次の例を追加し、変更したい行だけを残してください。省略した色には選択中のデザインの色を使います。
+
+```toml
+[params.corp.colors]
+primary = "#70452f"    # メニュー内の問い合わせ・予約ボタン
+background = "#fffcf7" # ページの背景
+surface = "#f4ede4"    # Office の業務紹介、Salon のメイン写真横の背景
+```
+
+色は `#RRGGBB` 形式で指定します。ボタンの文字は白なので、背景には濃い色を選んでください。
+写真と見出しは `content/_index.md` で変更します。デザインを切り替えてもページの内容は変わりません。
 
 ### Front Matter
 
@@ -196,11 +214,11 @@ my-site/
 | テーマ指定 | `[[module.imports]]` | `theme = "corp"` |
 | `go.mod` | 必要 | 不要 |
 | `replace` | ローカル開発用 | 不要 |
-| `baseURL` | `http://localhost:1313/office/` | 自分の公開先 URL |
+| `baseURL` | ローカルの `/office/` または `/salon/` | 自分の公開先 URL |
 | `params.preview` | `true` | 検索に載せるときは削除 |
 | `params.footerNote` | サンプル表記 | 変更または削除 |
 
-デモの `go.mod` の `replace` は2階層上のテーマを参照します。自分のサイトには `go.mod` をコピーせず、デモの `hugo.toml` のモジュール指定も持ち込まないでください。
+各デモは[共通設定](hugo.demo.toml)と、デモごとの `hugo.toml` を組み合わせています。`go.mod` の `replace` は2階層上のテーマを参照します。Git サブモジュールで使う場合は、これらの設定ファイルをコピーせず、導入手順の設定例を使ってください。
 
 ## 公開前のチェックリスト
 
@@ -217,6 +235,18 @@ my-site/
 - [ ] 検索結果に掲載する場合は `preview = true` を削除した
 
 サイトのルートで `hugo` を実行し、生成された `public/` の中身を[公開先](https://gohugo.io/host-and-deploy/)に配置します。
+
+## 生成AIの利用について
+
+Office の相談室と Salon の店内の画像は生成AIで作成しました。デモに登場する事業者やスタッフは架空です。Salon には人物の写っていない店内画像だけを掲載しています。
+
+画像の作成方法を伝え、実際の写真との混同を防ぐため、各デモのフッターに生成AIの利用を明記しています。これは以下の資料を参考に、Corp が独自に定めた方針です。
+
+### 参考資料
+
+- [姶良市「生成AIの利用に関する実施手順」第7条第3項第4号「出典の明記」（2ページ）](https://www.city.aira.lg.jp/densan/documents/aipolicy.pdf#page=2)
+- [福井県「福井県生成AI利用ガイドライン Ver.3.0」肖像権・パブリシティ権侵害（7ページ）](https://www.pref.fukui.lg.jp/doc/dx-suishin/top_d/fil/guideline_Ver3-0.pdf#page=7)
+- [AI時代の知的財産権検討会「中間とりまとめ」AI生成物の表示と来歴管理（37ページ）](https://www.cas.go.jp/jp/seisakukaigi/titeki2/chitekizaisan2024/0528_ai.pdf#page=37)
 
 ## テーマの開発
 

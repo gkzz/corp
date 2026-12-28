@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { localFile, openPage, pageURL, office, sitePages, sites } from '../site'
+import { localFile, openPage, pageURL, office, salon, sitePages, sites } from '../site'
 
 async function countNoindexTags(page: Page) {
   const contents = await page.locator('meta[name="robots" i]').evaluateAll(tags =>
@@ -93,15 +93,34 @@ for (const site of sites) {
   })
 }
 
-test('The office demo serves both hero sizes locally', async ({ page }) => {
-  await openPage(page, office, '')
-  const photo = page.locator('img.hero-photo')
-  await expect(photo).toHaveAttribute('alt', /\S/)
-  const candidates = await photo.evaluate((image: HTMLImageElement) => image.srcset.split(','))
-  expect(candidates).toHaveLength(2)
-  for (const [index, candidate] of candidates.entries()) {
-    const [path, width] = candidate.trim().split(/\s+/)
-    expect(width).toBe(['640w', '1280w'][index])
-    localFile(office, new URL(path, office.baseURL))
-  }
+test('Consumer colors override the theme without importing demo settings', async ({ page }) => {
+  const consumer = sites.find(site => site.role === 'consumer')!
+  await openPage(page, consumer, '')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 249, 247)')
+  await expect(page.locator('.brand svg')).toHaveCSS('color', 'rgb(102, 51, 68)')
 })
+
+for (const site of [office, salon]) {
+  test(`Custom colors override the ${site.id} preset`, async ({ page }) => {
+    await openPage(page, { ...site, root: `tests/fixtures/colors/public/${site.id}` }, '')
+    // An untouched color confirms that the preset itself is still loaded.
+    await expect(page.locator('body')).toHaveCSS('color', site === office ? 'rgb(25, 59, 49)' : 'rgb(54, 41, 35)')
+    await expect(page.locator('.main-nav .cta')).toHaveCSS('background-color', 'rgb(102, 51, 68)')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 249, 247)')
+    const surface = site === office ? 'section:has(.services)' : '.hero'
+    await expect(page.locator(surface)).toHaveCSS('background-color', 'rgb(245, 237, 237)')
+  })
+
+  test(`The ${site.id} demo serves both hero sizes locally`, async ({ page }) => {
+    await openPage(page, site, '')
+    const photo = page.locator('img.hero-photo')
+    await expect(photo).toHaveAttribute('alt', /\S/)
+    const candidates = await photo.evaluate((image: HTMLImageElement) => image.srcset.split(','))
+    expect(candidates).toHaveLength(2)
+    for (const [index, candidate] of candidates.entries()) {
+      const [path, width] = candidate.trim().split(/\s+/)
+      expect(width).toBe(['640w', '1280w'][index])
+      localFile(site, new URL(path, site.baseURL))
+    }
+  })
+}

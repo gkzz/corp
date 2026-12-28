@@ -1,3 +1,6 @@
+[vars]
+demoConfig = "../../hugo.demo.toml,hugo.toml"
+
 [tools]
 hugo = "0.172.2"
 go = "1.27.5"
@@ -8,11 +11,21 @@ run = '''
 set -eu
 hugo version
 rm -rf -- "$PWD/dist"
-hugo --source examples/office --destination "$PWD/dist" --minify --panicOnWarning
+hugo --source examples/office --config {{vars.demoConfig}} --destination "$PWD/dist" --minify --panicOnWarning
 '''
 
 [tasks.dev]
-run = "hugo server --source examples/office --disableFastRender"
+run = "hugo server --source examples/office --config {{vars.demoConfig}} --disableFastRender"
+
+[tasks."build:salon"]
+description = "Build the Salon demo in examples/salon/public/"
+run = '''
+set -eu
+hugo --source examples/salon --config {{vars.demoConfig}} --destination "$PWD/examples/salon/public" --minify --panicOnWarning --cleanDestinationDir
+'''
+
+[tasks."dev:salon"]
+run = "hugo server --source examples/salon --config {{vars.demoConfig}} --disableFastRender"
 
 [tasks.check]
 hide = true
@@ -28,8 +41,15 @@ run = "pnpm install --frozen-lockfile --ignore-scripts"
 
 [tasks."test:prepare"]
 hide = true
-depends = ["build", "test:install"]
-run = "hugo --source tests/fixtures/consumer --panicOnWarning --cleanDestinationDir"
+depends = ["build", "build:salon", "test:install"]
+run = '''
+set -eu
+hugo --source tests/fixtures/consumer --panicOnWarning --cleanDestinationDir
+for design in office salon; do
+  hugo --source "examples/$design" --config "{{vars.demoConfig}},../../tests/fixtures/colors/hugo.toml" \
+    --destination "$PWD/tests/fixtures/colors/public/$design" --panicOnWarning --cleanDestinationDir
+done
+'''
 
 [tasks.test]
 depends = ["test:prepare"]
