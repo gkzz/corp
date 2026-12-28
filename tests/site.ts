@@ -44,7 +44,7 @@ export const salon: Site = {
   requiredPages: ['', 'menu/', 'studio/', 'reserve/'],
   skip: '本文へ',
   navigation: 'メイン',
-  title: 'nagi',
+  title: '福来る',
   cta: ['reserve/'],
   noindex: true,
   visual: {

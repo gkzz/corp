@@ -1,6 +1,6 @@
 # Salon
 
-2席の美容室「nagi」を想定したデモです。店舗、スタッフ、価格は架空です。ヘアスタイルと店内の画像はこのデモ用に生成しました。
+2席の美容室「福来る」を想定したデモです。店舗、スタッフ、価格は架空です。ヘアスタイルと店内の画像はこのデモ用に生成しました。
 
 ## 手元で見る
 
@@ -13,7 +13,7 @@
 
 ```toml
 baseURL = "https://example.org/"
-title = "nagi"
+title = "福来る"
 defaultContentLanguage = "ja"
 hasCJKLanguage = true
 disableKinds = ["taxonomy", "term"]
@@ -22,7 +22,7 @@ theme = "corp"
 
 [params]
 design = "salon"
-description = "架空の美容室 nagi のデモサイトです。メニューと料金、スタイリスト、営業時間をご案内します。"
+description = "見本県七福市にある架空の美容室「福来る」のデモサイトです。メニューと料金、スタイリスト、営業時間をご案内します。"
 preview = true
 footerNote = "架空の美容室のデモサイトです。予約は受け付けていません。"
 contactPage = "/reserve"
@@ -37,7 +37,7 @@ contactPage = "/reserve"
 | 見出しとヘアスタイル写真 | [content/_index.md](content/_index.md) | `headline`、`heroImage`、`heroAlt` |
 | 施術名、料金、所要時間 | [content/menu.md](content/menu.md) | 各 `[[offerings]]` の `title`、`price`、`text` |
 | 店内写真と紹介文 | [content/studio.md](content/studio.md) | `studioImage`、`studioAlt`、`summary` |
-| スタイリスト、営業時間、アクセス | [content/studio.md](content/studio.md) | 本文 |
+| スタイリスト、営業時間、所在地 | [content/studio.md](content/studio.md) | 本文 |
 | 予約方法 | [content/reserve.md](content/reserve.md) | 本文と `notice` |
 
 料金を変更すると、トップページとメニューの両方に反映されます。写真は `assets/` に置きます。

@@ -1,8 +1,8 @@
 baseURL = "http://localhost:1313/salon/"
-title = "nagi"
+title = "福来る"
 
 [params]
 design = "salon"
-description = "架空の美容室 nagi のデモサイトです。メニューと料金、スタイリスト、営業時間をご案内します。"
+description = "見本県七福市にある架空の美容室「福来る」のデモサイトです。メニューと料金、スタイリスト、営業時間をご案内します。"
 footerNote = "架空の美容室のデモサイトです。予約は受け付けていません。"
 contactPage = "/reserve"
