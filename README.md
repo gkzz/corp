@@ -19,7 +19,7 @@ Corp は、専任の IT 担当者がいない小規模な事業者向けの Hugo
 
 ## 導入方法
 
-[Hugo Extended](https://gohugo.io/installation/) と Git を用意します。
+[Hugo](https://gohugo.io/installation/) と Git を用意します。
 Hugo 公式の [Quick start](https://gohugo.io/getting-started/quick-start/) に沿って、Corp を使うサイトを作ります。
 
 ```sh

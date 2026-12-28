@@ -19,7 +19,7 @@ The demo features a fictional administrative scrivener’s office in Japan. All 
 
 ## Installation
 
-Install [Hugo Extended](https://gohugo.io/installation/) and Git.
+Install [Hugo](https://gohugo.io/installation/) and Git.
 These commands follow Hugo’s [Quick start](https://gohugo.io/getting-started/quick-start/) to create a site with Corp.
 
 ```sh

@@ -5,7 +5,7 @@
 ## 準備とローカルプレビュー
 
 [mise](https://mise.jdx.dev/) を用意し、リポジトリのルートで次のコマンドを実行します。
-`mise install` で [mise.toml](mise.toml) が指定する Hugo Extended と Go を導入します。
+`mise install` で [mise.toml](mise.toml) が指定する Hugo と Go を導入します。
 
 ```sh
 mise install
