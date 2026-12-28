@@ -23,6 +23,8 @@ Corp は、小規模な事業者向けの Hugo テーマです。事業内容や
 design = "office"
 ```
 
+以前の設定で `design = "grove"` を使っている場合は、`design = "office"` に変更してください。これまでの配色とロゴを引き続き使えます。
+
 [![架空の行政書士事務所のサイト紹介（15秒）](docs/corp-demo-15s.gif)](docs/corp-demo-15s.gif)
 
 ## 導入方法

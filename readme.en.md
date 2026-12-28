@@ -23,6 +23,8 @@ The theme name is `corp`. In `hugo.toml`, set the design to the same name as its
 design = "office"
 ```
 
+If your site uses `design = "grove"`, change it to `design = "office"` to keep the same colors and logo.
+
 [![15-second preview of a fictional administrative scrivener’s office](docs/corp-demo-15s.en.gif)](docs/corp-demo-15s.en.gif)
 
 ## Installation
@@ -97,7 +99,7 @@ my-site/
 └── themes/corp/  # Git submodule
 ```
 
-Edit the files in your site. Leave `themes/corp/` as it is so you can update the theme separately.
+Edit your site files. Keep `themes/corp/` unchanged so you can update the theme separately.
 
 ### Files to edit
 
