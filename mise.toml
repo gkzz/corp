@@ -1,6 +1,6 @@
 [tools]
-hugo-extended = "0.165.0"
-go = "1.26.0"
+hugo-extended = "0.172.2"
+go = "1.27.5"
 
 [tasks.build]
 description = "Build the Hugo demo site in dist/"
