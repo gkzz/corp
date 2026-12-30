@@ -50,19 +50,30 @@ for (const site of sites) {
           await expect(page.locator('html')).toHaveAttribute('lang', site.locale.split('-')[0])
         })
 
-        await test.step('Icons and share images belong to the current site', async () => {
+        await test.step('Page titles and social metadata match the site and page', async () => {
           const icon = page.locator('link[rel=icon]')
           const image = page.locator('meta[property="og:image"]')
           if (site.role === 'consumer') {
             await expect(icon).toHaveCount(0)
-            await expect(image).toHaveCount(0)
+            await expect(page.locator('meta[property^="og:image"], meta[name^="twitter:image"], meta[name="twitter:card"]')).toHaveCount(0)
             return
           }
           const favicon = new URL('favicon.svg', site.baseURL)
           await expect(icon).toHaveAttribute('href', favicon.pathname)
           localFile(site, favicon)
-          await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical)
-          await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title())
+          if (path) expect(site.pageTitles).toHaveProperty(path)
+          const title = path ? `${site.pageTitles[path]} | ${site.title}` : site.title
+          await expect(page).toHaveTitle(title)
+          const og = (key: string) => page.locator(`meta[property="og:${key}"]`)
+          await expect(og('url')).toHaveAttribute('content', canonical)
+          await expect(og('type')).toHaveAttribute('content', 'website')
+          await expect(og('site_name')).toHaveAttribute('content', site.title)
+          await expect(og('title')).toHaveAttribute('content', title)
+          await expect(og('description')).toHaveAttribute('content', /\S/)
+          await expect(og('image:width')).toHaveAttribute('content', '1200')
+          await expect(og('image:height')).toHaveAttribute('content', '630')
+          await expect(og('image:alt')).toHaveAttribute('content', site.heroAlt)
+          await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute('content', site.heroAlt)
           const src = await image.getAttribute('content')
           localFile(site, new URL(src!))
           await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', src!)
