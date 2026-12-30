@@ -132,6 +132,8 @@ Edit your site files. Keep `themes/corp/` unchanged so you can update the theme 
 | Contact page | `content/contact.md` | `notice` and page content |
 | Privacy policy | `content/privacy.md` | Page content |
 | Images | `assets/` | Also update `heroImage` and `heroAlt` in `content/_index.md` |
+| Browser icon | `assets/favicon.svg` | Replace with a square SVG |
+| Social preview | `content/_index.md` | All pages share a 1200 × 630 px center crop of `heroImage`. Set its alternative text in `heroAlt` |
 
 Page structure varies by demo. See the [Office examples](examples/office/README.md) and [Salon prices, photos and booking instructions](examples/salon/README.md).
 
@@ -180,6 +182,7 @@ Add the trailing slash to the public URL in `baseURL`. The `title` is the site n
 | `contactPage` | Path to the page shown as a button in the navigation |
 | `email` | Address shown on the contact page. When unset, the page shows `notice` |
 | `privacyPage` | Path to the page linked from the footer and contact page |
+| `imageBaseURL` | Optional base URL for hero and social images, e.g. `https://cdn.example.org/photos/`. Upload the contents of the generated `img/` directory to this URL |
 | `preview` | Set to `true` to output `noindex` for search engines. This does not restrict access |
 | `footerNote` | Note shown alongside the copyright notice |
 

@@ -1,0 +1,30 @@
+{{ $title := site.Title }}
+{{ if not .IsHome }}{{ $title = printf "%s | %s" .Title site.Title }}{{ end }}
+{{ $description := .Description | default (.Summary | plainify) | default site.Params.description }}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $description }}">
+{{ if site.Params.preview }}<meta name="robots" content="noindex">{{ end }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{ with resources.Get "favicon.svg" }}
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{{ .RelPermalink }}">
+{{ end }}
+{{ with site.Home.Params.heroImage }}
+  {{ $photo := resources.Get . }}
+  {{ if not $photo }}{{ errorf "Missing hero image: %s" . }}{{ end }}
+  {{ $card := $photo.Fill "1200x630 center jpg q85" }}
+  {{ $cardURL := partial "image-url.html" (dict "image" $card "extension" "jpg" "absolute" true) }}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:description" content="{{ $description }}">
+  <meta property="og:url" content="{{ $.Permalink }}">
+  <meta property="og:image" content="{{ $cardURL }}">
+  <meta property="og:image:width" content="{{ $card.Width }}">
+  <meta property="og:image:height" content="{{ $card.Height }}">
+  {{ with site.Home.Params.heroAlt }}
+    <meta property="og:image:alt" content="{{ . }}">
+    <meta name="twitter:image:alt" content="{{ . }}">
+  {{ end }}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ $cardURL }}">
+{{ end }}

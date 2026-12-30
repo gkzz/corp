@@ -50,6 +50,44 @@ for (const site of sites) {
           await expect(page.locator('html')).toHaveAttribute('lang', site.locale.split('-')[0])
         })
 
+        await test.step('Page titles and social metadata match the site and page', async () => {
+          const icon = page.locator('link[rel=icon]')
+          const image = page.locator('meta[property="og:image"]')
+          if (site.role === 'consumer') {
+            await expect(icon).toHaveCount(0)
+            await expect(page.locator('meta[property^="og:image"], meta[name^="twitter:image"], meta[name="twitter:card"]')).toHaveCount(0)
+            return
+          }
+          const favicon = new URL('favicon.svg', site.baseURL)
+          await expect(icon).toHaveAttribute('href', favicon.pathname)
+          localFile(site, favicon)
+          if (path) expect(site.pageTitles).toHaveProperty(path)
+          const title = path ? `${site.pageTitles[path]} | ${site.title}` : site.title
+          await expect(page).toHaveTitle(title)
+          const og = (key: string) => page.locator(`meta[property="og:${key}"]`)
+          await expect(og('url')).toHaveAttribute('content', canonical)
+          await expect(og('type')).toHaveAttribute('content', 'website')
+          await expect(og('site_name')).toHaveAttribute('content', site.title)
+          await expect(og('title')).toHaveAttribute('content', title)
+          await expect(og('description')).toHaveAttribute('content', /\S/)
+          await expect(og('image:width')).toHaveAttribute('content', '1200')
+          await expect(og('image:height')).toHaveAttribute('content', '630')
+          await expect(og('image:alt')).toHaveAttribute('content', site.heroAlt)
+          await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute('content', site.heroAlt)
+          const src = await image.getAttribute('content')
+          expect(src).toMatch(/\/img\/[a-f0-9]{64}\.jpg$/)
+          localFile(site, new URL(src!))
+          await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', src!)
+          await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
+          const dimensions = await page.evaluate(async url => {
+            const photo = new Image()
+            photo.src = url
+            await photo.decode()
+            return [photo.naturalWidth, photo.naturalHeight]
+          }, src!)
+          expect(dimensions).toEqual([1200, 630])
+        })
+
         await expect(page.locator('a[href="#main"]')).toHaveText(site.skip)
         await expect(page.locator('main#main')).toBeVisible()
 
@@ -92,6 +130,27 @@ for (const site of sites) {
     }
   })
 }
+
+test('The CDN serves the published hero and social images', async ({ page }) => {
+  const site = { ...office, root: 'tests/fixtures/cdn/public' }
+  const cdn = 'https://cdn.example.org/photos/'
+  const images = { ...site, baseURL: cdn, root: site.root + '/img' }
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    const source = url.href.startsWith(cdn) ? images : site
+    return route.fulfill({ path: localFile(source, url) })
+  })
+  await page.goto(site.baseURL)
+  const hero = page.locator('img.hero-photo')
+  await expect(hero).toHaveAttribute('src', /^https:\/\/cdn\.example\.org\/photos\/[a-f0-9]{64}\.webp$/)
+  for (const candidate of (await hero.getAttribute('srcset'))!.split(',')) {
+    localFile(images, new URL(candidate.trim().split(/\s+/)[0]))
+  }
+  const card = await page.locator('meta[property="og:image"]').getAttribute('content')
+  expect(card).toMatch(/^https:\/\/cdn\.example\.org\/photos\/[a-f0-9]{64}\.jpg$/)
+  localFile(images, new URL(card!))
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', card!)
+})
 
 test('Consumer colors override the theme without importing demo settings', async ({ page }) => {
   const consumer = sites.find(site => site.role === 'consumer')!

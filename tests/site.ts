@@ -14,8 +14,10 @@ type Site = {
   cta: string[]
   noindex: boolean
   visual: Record<string, number[]>
-  role: 'demo' | 'consumer'
-}
+} & (
+  | { role: 'demo'; pageTitles: Record<string, string>; heroAlt: string }
+  | { role: 'consumer' }
+)
 
 export const office: Site = {
   id: 'office',
@@ -27,6 +29,13 @@ export const office: Site = {
   skip: '本文へ',
   navigation: 'メイン',
   title: '福来る行政書士事務所（サンプル）',
+  pageTitles: {
+    'services/': '取扱業務',
+    'about/': '事務所紹介',
+    'contact/': 'ご相談',
+    'privacy/': '個人情報の取り扱い',
+  },
+  heroAlt: '庭の緑を望む木のテーブルと椅子のある相談室のイメージ',
   cta: ['contact/'],
   noindex: true,
   visual: {
@@ -45,6 +54,12 @@ export const salon: Site = {
   skip: '本文へ',
   navigation: 'メイン',
   title: '福来る',
+  pageTitles: {
+    'menu/': 'メニュー',
+    'studio/': 'お店のこと',
+    'reserve/': 'ご予約',
+  },
+  heroAlt: '日差しが入る店内の茶色いセット椅子と鏡',
   cta: ['reserve/'],
   noindex: true,
   visual: {

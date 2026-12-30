@@ -1,0 +1,9 @@
+{{- $name := printf "%s.%s" (crypto.SHA256 .image.Content) .extension -}}
+{{- $output := resources.Copy (path.Join "img" $name) .image -}}
+{{- /* Publish the file locally even when the HTML references a CDN. */ -}}
+{{- $url := $output.RelPermalink -}}
+{{- if .absolute }}{{ $url = $output.Permalink }}{{ end -}}
+{{- with site.Params.imageBaseURL -}}
+  {{- $url = printf "%s/%s" (strings.TrimRight "/" .) $name -}}
+{{- end -}}
+{{- return $url -}}
