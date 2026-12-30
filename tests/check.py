@@ -120,6 +120,7 @@ path = "github.com/gkzz/corp"
         ('center = "0,0"\ntitle = "Map"', None),
         ('center = "-90, 180"\ntitle = "Map"', None),
         ('center = "90,-180"\ntitle = "Map"', None),
+        ("", "areaMap.title is required"),
         ('title = "Map"', "areaMap.center must be"),
         ('center = "0,0"', "areaMap.title is required"),
         ('center = "0,0"\ntitle = "   "', "areaMap.title is required"),
