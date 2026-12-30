@@ -1,2 +1,4 @@
 skipToContent = "本文へ"
 mainNavigation = "メイン"
+showGoogleMap = "Google マップを表示"
+openGoogleMap = "{{ .Title }}を Google マップで開く"

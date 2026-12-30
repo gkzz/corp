@@ -14,6 +14,7 @@
   <div class="copy">
     {{ if .Params.showSiteTitle }}<p>{{ site.Title }}</p>{{ end }}
     {{ .Content }}
+    {{ if isset .Params "areamap" }}{{ partial "area-map.html" .Params.areaMap }}{{ end }}
     {{ if .Params.contact }}
       {{ with site.Params.email }}
         <a class="button" href="mailto:{{ . }}">{{ . }} ↗</a>

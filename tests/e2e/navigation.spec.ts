@@ -9,6 +9,7 @@ test.describe('On the office site at 375 px', () => {
     const header = page.getByRole('banner')
     for (const [name, path] of [
       ['事務所紹介', 'about/'],
+      ['アクセス', 'access/'],
       ['取扱業務', 'services/'],
       ['ご相談', 'contact/'],
     ]) {

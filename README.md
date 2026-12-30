@@ -133,10 +133,25 @@ my-site/
 | お問い合わせ | `content/contact.md` | `notice` と本文 |
 | プライバシーポリシー | `content/privacy.md` | 本文 |
 | 画像 | `assets/` | `content/_index.md` の `heroImage` と `heroAlt` も更新 |
+| アクセス | `content/access.md` | 住所、道順、`summary`、地図の説明を更新します。Front Matter の `[params.areaMap]` も設定します |
 | ブラウザのアイコン | `assets/favicon.svg` | 正方形の SVG に差し替えます |
 | SNS のサムネイル | `content/_index.md` | `heroImage` の中央を 1200 × 630 px に切り抜き、全ページで共有します。代替テキストは `heroAlt` で指定します |
 
 ページの構成はデモによって異なります。[Office の編集例](examples/office/README.md)と [Salon の料金・写真・予約案内の編集例](examples/salon/README.md#編集するファイル)を参照してください。
+
+### 地図の設定
+
+`content/access.md` の Front Matter で、次の設定を編集します。
+
+```toml
+[params.areaMap]
+center = "35.6812,139.7671"
+title = "東京駅周辺の地図"
+```
+
+`center` は緯度、経度の順で指定します。緯度は -90 から 90、経度は -180 から 180 の範囲です。`title` は地図の内容を説明する必須項目です。Google マップは、訪問者が「Google マップを表示」を選んだときに読み込まれます。
+
+地図を使わない場合は `[params.areaMap]` と地図の説明を削除してください。Office ではプライバシーポリシーの地図に関する案内も削除します。
 
 ### お知らせの追加方法
 
@@ -209,6 +224,8 @@ surface = "#f4ede4"    # Office の業務紹介、Salon のメイン写真横の
 - `servicesPage` と `aboutPage` は、指定したページからそれぞれ `offerings` と `summary` を読み込みます。
 - 問い合わせページには `contact = true` を指定します。
 
+ヘッダーのページは `weight` の小さい順に並びます。デモでは業務・メニューが `1`、事務所・店舗紹介が `2`、アクセスが `3`、問い合わせ・予約が `100` です。お知らせを `4` で追加すると、アクセスの次に表示されます。
+
 ### デモと利用者向け設定の違い
 
 | 項目 | リポジトリ内のデモ | 自分のサイト |
@@ -231,9 +248,12 @@ surface = "#f4ede4"    # Office の業務紹介、Salon のメイン写真横の
 - [ ] 画像の代替テキスト（`heroAlt`）を変更した
 - [ ] サイト名を変更した
 - [ ] 事業者情報を変更した
+- [ ] アクセスページの住所・道順・`summary` を変更した
+- [ ] 地図の座標とタイトルを変更、または地図を削除した
+- [ ] 紹介ページとアクセスページの所在地が一致している
+- [ ] 外部サービスの利用に合わせてプライバシーポリシーを確認した
 - [ ] 問い合わせ先と受付案内を変更した
 - [ ] サンプルの文章・画像を差し替えた
-- [ ] プライバシーポリシーを確認した
 - [ ] サンプル用の `footerNote` を削除または変更した
 - [ ] 検索結果に掲載する場合は `preview = true` を削除した
 

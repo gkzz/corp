@@ -1,2 +1,4 @@
 skipToContent = "Skip to main content"
 mainNavigation = "Main"
+showGoogleMap = "Show Google Maps"
+openGoogleMap = "Open {{ .Title }} in Google Maps"
