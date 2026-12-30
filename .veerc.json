@@ -1,0 +1,8 @@
+{
+  "managers": {
+    "mise": {
+      "minVersion": { "enabled": true },
+      "taskTools": { "enabled": true }
+    }
+  }
+}
