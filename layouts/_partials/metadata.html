@@ -12,12 +12,13 @@
   {{ $photo := resources.Get . }}
   {{ if not $photo }}{{ errorf "Missing hero image: %s" . }}{{ end }}
   {{ $card := $photo.Fill "1200x630 center jpg q85" }}
+  {{ $cardURL := partial "image-url.html" (dict "image" $card "extension" "jpg" "absolute" true) }}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{ site.Title }}">
   <meta property="og:title" content="{{ $title }}">
   <meta property="og:description" content="{{ $description }}">
   <meta property="og:url" content="{{ $.Permalink }}">
-  <meta property="og:image" content="{{ $card.Permalink }}">
+  <meta property="og:image" content="{{ $cardURL }}">
   <meta property="og:image:width" content="{{ $card.Width }}">
   <meta property="og:image:height" content="{{ $card.Height }}">
   {{ with site.Home.Params.heroAlt }}
@@ -25,5 +26,5 @@
     <meta name="twitter:image:alt" content="{{ . }}">
   {{ end }}
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{{ $card.Permalink }}">
+  <meta name="twitter:image" content="{{ $cardURL }}">
 {{ end }}

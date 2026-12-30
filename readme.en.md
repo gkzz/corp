@@ -182,6 +182,7 @@ Add the trailing slash to the public URL in `baseURL`. The `title` is the site n
 | `contactPage` | Path to the page shown as a button in the navigation |
 | `email` | Address shown on the contact page. When unset, the page shows `notice` |
 | `privacyPage` | Path to the page linked from the footer and contact page |
+| `imageBaseURL` | Optional base URL for hero and social images, e.g. `https://cdn.example.org/photos/`. Upload the contents of the generated `img/` directory to this URL |
 | `preview` | Set to `true` to output `noindex` for search engines. This does not restrict access |
 | `footerNote` | Note shown alongside the copyright notice |
 

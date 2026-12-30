@@ -75,6 +75,7 @@ for (const site of sites) {
           await expect(og('image:alt')).toHaveAttribute('content', site.heroAlt)
           await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute('content', site.heroAlt)
           const src = await image.getAttribute('content')
+          expect(src).toMatch(/\/img\/[a-f0-9]{64}\.jpg$/)
           localFile(site, new URL(src!))
           await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', src!)
           await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
@@ -129,6 +130,27 @@ for (const site of sites) {
     }
   })
 }
+
+test('The CDN serves the published hero and social images', async ({ page }) => {
+  const site = { ...office, root: 'tests/fixtures/cdn/public' }
+  const cdn = 'https://cdn.example.org/photos/'
+  const images = { ...site, baseURL: cdn, root: site.root + '/img' }
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    const source = url.href.startsWith(cdn) ? images : site
+    return route.fulfill({ path: localFile(source, url) })
+  })
+  await page.goto(site.baseURL)
+  const hero = page.locator('img.hero-photo')
+  await expect(hero).toHaveAttribute('src', /^https:\/\/cdn\.example\.org\/photos\/[a-f0-9]{64}\.webp$/)
+  for (const candidate of (await hero.getAttribute('srcset'))!.split(',')) {
+    localFile(images, new URL(candidate.trim().split(/\s+/)[0]))
+  }
+  const card = await page.locator('meta[property="og:image"]').getAttribute('content')
+  expect(card).toMatch(/^https:\/\/cdn\.example\.org\/photos\/[a-f0-9]{64}\.jpg$/)
+  localFile(images, new URL(card!))
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', card!)
+})
 
 test('Consumer colors override the theme without importing demo settings', async ({ page }) => {
   const consumer = sites.find(site => site.role === 'consumer')!

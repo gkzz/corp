@@ -183,6 +183,7 @@ my-site/
 | `contactPage` | メニュー内でボタンにするページのパス |
 | `email` | 問い合わせページに表示するアドレス。未設定時は `notice` を表示 |
 | `privacyPage` | フッターと問い合わせページからリンクするページのパス |
+| `imageBaseURL` | メイン写真と SNS 画像の配信先（例 `https://cdn.example.org/photos/`）。設定する場合は、ビルド先の `img/` の中身をその URL 配下にアップロードしてください |
 | `preview` | `true` で検索エンジン向けに `noindex` を出力。アクセス制限はかかりません |
 | `footerNote` | 著作権表示に添える注記 |
 
