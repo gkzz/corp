@@ -13,6 +13,6 @@
 {{ $url := printf "https://www.google.com/maps?ll=%s&z=15&output=embed" (urlquery $center) }}
 <div class="area-map">
   <iframe title="{{ $title }}" width="720" height="340"
-    srcdoc='<!doctype html><html lang="ja"><meta charset="utf-8"><style>body{margin:0;display:grid;place-items:center;height:100vh;font:1rem sans-serif}a{color:#fff;background:#243e39;padding:1rem;border-radius:.4rem;text-underline-offset:.25em}</style><a href="{{ $url }}">Google マップを表示</a></html>'></iframe>
-  <a href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center={{ $center }}&amp;zoom=15">{{ $title }}を Google マップで開く</a>
+    srcdoc='<!doctype html><html lang="{{ site.Language.Lang }}"><meta charset="utf-8"><style>body{margin:0;display:grid;place-items:center;height:100vh;font:1rem sans-serif}a{color:#fff;background:#243e39;padding:1rem;border-radius:.4rem;text-underline-offset:.25em}</style><a href="{{ $url }}">{{ T "showGoogleMap" }}</a></html>'></iframe>
+  <a href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center={{ $center }}&amp;zoom=15">{{ T "openGoogleMap" (dict "Title" $title) }}</a>
 </div>

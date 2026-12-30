@@ -109,12 +109,15 @@ path = "github.com/gkzz/corp"
         raise SystemExit("Missing site title fallback")
     for page in output.rglob("*.html"):
         html = page.read_text()
+        if "<iframe" in html or "www.google.com/maps" in html:
+            raise SystemExit(f"Unexpected map without areaMap settings in {page}")
         if any(s in html for s in ("noindex", "試験公開", "福来る行政書士事務所（サンプル）")):
             raise SystemExit(f"Demo settings leaked into {page}")
 
     # Exercise the optional map in a consumer without loading Google Maps.
     access = site / "content/access.md"
     for fields, error in [
+        ('center = "0,0"\ntitle = "Map"', None),
         ('center = "-90, 180"\ntitle = "Map"', None),
         ('center = "90,-180"\ntitle = "Map"', None),
         ('title = "Map"', "areaMap.center must be"),

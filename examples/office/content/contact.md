@@ -2,7 +2,7 @@
 title = "ご相談"
 label = "Contact"
 contact = true
-weight = 4
+weight = 100
 notice = "このサイトはデモのため、ご相談の受付は行っていません。"
 +++
 ## ご相談について

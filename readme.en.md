@@ -132,13 +132,25 @@ Edit your site files. Keep `themes/corp/` unchanged so you can update the theme 
 | Contact page | `content/contact.md` | `notice` and page content |
 | Privacy policy | `content/privacy.md` | Page content |
 | Images | `assets/` | Also update `heroImage` and `heroAlt` in `content/_index.md` |
-| Directions | `content/access.md` | Update the address, directions and map description. Set `center` (latitude, longitude) and `title` (map name) under `[params.areaMap]` |
+| Directions | `content/access.md` | Update the address, directions, `summary` and map description. Configure `[params.areaMap]` in the page front matter |
 | Browser icon | `assets/favicon.svg` | Replace with a square SVG |
 | Social preview | `content/_index.md` | All pages share a 1200 × 630 px center crop of `heroImage`. Set its alternative text in `heroAlt` |
 
 Page structure varies by demo. See the [Office examples](examples/office/README.md) and [Salon prices, photos and booking instructions](examples/salon/README.md).
 
-To omit Google Maps, remove the `[params.areaMap]` section and the map description. For Office, also remove the map notice from `content/privacy.md`.
+### Map settings
+
+Edit these settings in the front matter of `content/access.md`.
+
+```toml
+[params.areaMap]
+center = "35.6812,139.7671"
+title = "Map around Tokyo Station"
+```
+
+Set `center` in latitude, longitude order. Latitude must be from -90 to 90 and longitude from -180 to 180. `title` is required and describes the map. Google Maps loads only after a visitor selects “Show Google Maps”.
+
+To omit the map, remove `[params.areaMap]` and the map description. For Office, remove the related notice from `content/privacy.md` too.
 
 ### Adding news
 
@@ -211,6 +223,8 @@ This is the section surrounded by `+++` at the start of each Markdown file. Page
 - `servicesPage` and `aboutPage` load `offerings` and `summary` from the specified pages.
 - Set `contact = true` on the contact page.
 
+Header pages appear in ascending `weight` order. The demos use `1` for services or menu, `2` for the business introduction, `3` for directions and `100` for contact or reservations. Adding news with a weight of `4` places it after directions.
+
 ### Demo settings and your site settings
 
 | Item | Demo in this repository | Your site |
@@ -233,9 +247,12 @@ Each demo combines [shared settings](hugo.demo.toml) with its own `hugo.toml`. T
 - [ ] Update the image alternative text (`heroAlt`)
 - [ ] Change the site name
 - [ ] Update the business information
+- [ ] Update the access page address, directions and `summary`
+- [ ] Update the map coordinates and title, or remove the map
+- [ ] Make sure the address matches on the introduction and access pages
+- [ ] Review the privacy policy for the external services in use
 - [ ] Update the contact details and response guidance
 - [ ] Replace the sample text and images
-- [ ] Review the privacy policy
 - [ ] Remove or change the sample `footerNote`
 - [ ] Remove `preview = true` if you want the site listed in search results
 
