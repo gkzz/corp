@@ -132,10 +132,13 @@ Edit your site files. Keep `themes/corp/` unchanged so you can update the theme 
 | Contact page | `content/contact.md` | `notice` and page content |
 | Privacy policy | `content/privacy.md` | Page content |
 | Images | `assets/` | Also update `heroImage` and `heroAlt` in `content/_index.md` |
+| Directions | `content/access.md` | Update the address, directions and map description. Set `center` (latitude, longitude) and `title` (map name) under `[params.areaMap]` |
 | Browser icon | `assets/favicon.svg` | Replace with a square SVG |
 | Social preview | `content/_index.md` | All pages share a 1200 × 630 px center crop of `heroImage`. Set its alternative text in `heroAlt` |
 
 Page structure varies by demo. See the [Office examples](examples/office/README.md) and [Salon prices, photos and booking instructions](examples/salon/README.md).
+
+To omit Google Maps, remove the `[params.areaMap]` section and the map description. For Office, also remove the map notice from `content/privacy.md`.
 
 ### Adding news
 

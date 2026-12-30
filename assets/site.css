@@ -400,3 +400,11 @@ footer a:hover {
   }
   .faq { grid-template-columns: 1fr 1.65fr; }
 }
+
+.area-map iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  margin-bottom: var(--space-sm);
+}

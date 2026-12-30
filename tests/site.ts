@@ -25,11 +25,12 @@ export const office: Site = {
   baseURL: 'http://localhost:1313/office/',
   root: 'dist',
   locale: 'ja-JP',
-  requiredPages: ['', 'services/', 'about/', 'contact/', 'privacy/'],
+  requiredPages: ['', 'services/', 'about/', 'access/', 'contact/', 'privacy/'],
   skip: '本文へ',
   navigation: 'メイン',
   title: '福来る行政書士事務所（サンプル）',
   pageTitles: {
+    'access/': 'アクセス',
     'services/': '取扱業務',
     'about/': '事務所紹介',
     'contact/': 'ご相談',
@@ -40,6 +41,7 @@ export const office: Site = {
   noindex: true,
   visual: {
     '': [375, 1280],
+    'access/': [375, 1280],
     'services/': [375, 1280],
   },
 }
@@ -50,11 +52,12 @@ export const salon: Site = {
   baseURL: 'http://localhost:1313/salon/',
   root: 'examples/salon/public',
   locale: 'ja-JP',
-  requiredPages: ['', 'menu/', 'studio/', 'reserve/'],
+  requiredPages: ['', 'menu/', 'studio/', 'access/', 'reserve/'],
   skip: '本文へ',
   navigation: 'メイン',
   title: '福来る',
   pageTitles: {
+    'access/': 'アクセス',
     'menu/': 'メニュー',
     'studio/': 'お店のこと',
     'reserve/': 'ご予約',
@@ -64,6 +67,7 @@ export const salon: Site = {
   noindex: true,
   visual: {
     '': [375, 1280],
+    'access/': [375, 1280],
     'menu/': [375, 1280],
   },
 }

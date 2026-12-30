@@ -78,7 +78,7 @@ def check(root, base, expected, *, labels, contact=None, allow_extra=False):
 
 
 demo = {"index.html"} | {
-    f"{p}/index.html" for p in ("about", "services", "contact", "privacy")
+    f"{p}/index.html" for p in ("about", "services", "access", "contact", "privacy")
 }
 check(Path("dist"), "http://localhost:1313/office/", demo,
       labels=("本文へ", "メイン"), contact="contact/", allow_extra=True)
@@ -111,3 +111,24 @@ path = "github.com/gkzz/corp"
         html = page.read_text()
         if any(s in html for s in ("noindex", "試験公開", "福来る行政書士事務所（サンプル）")):
             raise SystemExit(f"Demo settings leaked into {page}")
+
+    # Exercise the optional map in a consumer without loading Google Maps.
+    access = site / "content/access.md"
+    for fields, error in [
+        ('center = "-90, 180"\ntitle = "Map"', None),
+        ('center = "90,-180"\ntitle = "Map"', None),
+        ('title = "Map"', "areaMap.center must be"),
+        ('center = "0,0"', "areaMap.title is required"),
+        ('center = "0,0"\ntitle = "   "', "areaMap.title is required"),
+        ('center = "invalid"\ntitle = "Map"', "areaMap.center must be"),
+        ('center = "-90.1,0"\ntitle = "Map"', "areaMap.center is out of range"),
+        ('center = "0,180.1"\ntitle = "Map"', "areaMap.center is out of range"),
+    ]:
+        access.write_text(f'+++\ntitle = "Access"\n[params.areaMap]\n{fields}\n+++\n')
+        result = run(["hugo", "--panicOnWarning"], cwd=site, capture_output=True, text=True)
+        log = result.stdout + result.stderr
+        if error:
+            if not result.returncode or error not in log:
+                raise SystemExit(f"Expected {error} for {fields}\n{log}")
+        elif result.returncode or '<iframe' not in (output / "access/index.html").read_text():
+            raise SystemExit(f"Expected a map for {fields}\n{log}")

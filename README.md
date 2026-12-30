@@ -133,10 +133,13 @@ my-site/
 | お問い合わせ | `content/contact.md` | `notice` と本文 |
 | プライバシーポリシー | `content/privacy.md` | 本文 |
 | 画像 | `assets/` | `content/_index.md` の `heroImage` と `heroAlt` も更新 |
+| アクセス | `content/access.md` | 住所、道順、地図の説明文を更新します。`[params.areaMap]` の `center`（緯度,経度）と `title`（地図の名前）も変更してください |
 | ブラウザのアイコン | `assets/favicon.svg` | 正方形の SVG に差し替えます |
 | SNS のサムネイル | `content/_index.md` | `heroImage` の中央を 1200 × 630 px に切り抜き、全ページで共有します。代替テキストは `heroAlt` で指定します |
 
 ページの構成はデモによって異なります。[Office の編集例](examples/office/README.md)と [Salon の料金・写真・予約案内の編集例](examples/salon/README.md#編集するファイル)を参照してください。
+
+地図を省く場合は、`[params.areaMap]` の設定と地図の説明を削除します。Office では `content/privacy.md` の「地図の表示」も削除してください。
 
 ### お知らせの追加方法
 
