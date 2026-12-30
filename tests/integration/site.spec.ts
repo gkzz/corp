@@ -50,6 +50,32 @@ for (const site of sites) {
           await expect(page.locator('html')).toHaveAttribute('lang', site.locale.split('-')[0])
         })
 
+        await test.step('Icons and share images belong to the current site', async () => {
+          const icon = page.locator('link[rel=icon]')
+          const image = page.locator('meta[property="og:image"]')
+          if (site.role === 'consumer') {
+            await expect(icon).toHaveCount(0)
+            await expect(image).toHaveCount(0)
+            return
+          }
+          const favicon = new URL('favicon.svg', site.baseURL)
+          await expect(icon).toHaveAttribute('href', favicon.pathname)
+          localFile(site, favicon)
+          await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical)
+          await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title())
+          const src = await image.getAttribute('content')
+          localFile(site, new URL(src!))
+          await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', src!)
+          await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
+          const dimensions = await page.evaluate(async url => {
+            const photo = new Image()
+            photo.src = url
+            await photo.decode()
+            return [photo.naturalWidth, photo.naturalHeight]
+          }, src!)
+          expect(dimensions).toEqual([1200, 630])
+        })
+
         await expect(page.locator('a[href="#main"]')).toHaveText(site.skip)
         await expect(page.locator('main#main')).toBeVisible()
 

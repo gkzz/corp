@@ -3,10 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
-  <meta name="description" content="{{ .Description | default (.Summary | plainify) | default site.Params.description }}">
-  {{ if site.Params.preview }}<meta name="robots" content="noindex">{{ end }}
-  <link rel="canonical" href="{{ .Permalink }}">
+  {{ partial "metadata.html" . }}
   {{ with partial "stylesheet.html" . | minify | fingerprint }}
     <link rel="stylesheet" href="{{ .RelPermalink }}">
   {{ end }}

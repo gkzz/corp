@@ -133,6 +133,8 @@ my-site/
 | お問い合わせ | `content/contact.md` | `notice` と本文 |
 | プライバシーポリシー | `content/privacy.md` | 本文 |
 | 画像 | `assets/` | `content/_index.md` の `heroImage` と `heroAlt` も更新 |
+| ブラウザのアイコン | `assets/favicon.svg` | 正方形の SVG に差し替えます |
+| SNS のサムネイル | `content/_index.md` | `heroImage` の中央を 1200 × 630 px に切り抜き、全ページで共有します。代替テキストは `heroAlt` で指定します |
 
 ページの構成はデモによって異なります。[Office の編集例](examples/office/README.md)と [Salon の料金・写真・予約案内の編集例](examples/salon/README.md#編集するファイル)を参照してください。
 
