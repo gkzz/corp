@@ -2,7 +2,7 @@
 demoConfig = "../../hugo.demo.toml,hugo.toml"
 
 [tools]
-hugo = "0.172.2"
+hugo = "0.172.4"
 go = "1.27.5"
 
 [tasks.build]
